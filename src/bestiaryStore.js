@@ -1,3 +1,5 @@
+import { toPlain } from "./plain.js";
+
 // The imported bestiary is big (thousands of monsters), so it lives in IndexedDB instead of localStorage's ~5 MB.
 const DB_NAME = "owldnd.codex";
 const STORE = "bestiary";
@@ -28,4 +30,5 @@ export async function loadMonsters() {
   return Array.isArray(list) ? list : [];
 }
 
-export const saveMonsters = (list) => inStore("readwrite", (store) => store.put(list, KEY));
+// Vue reactive proxies cannot be structured-cloned by IndexedDB.
+export const saveMonsters = (list) => inStore("readwrite", (store) => store.put(toPlain(list), KEY));
