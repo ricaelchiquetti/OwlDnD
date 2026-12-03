@@ -228,3 +228,10 @@
 .spell-editor .components { display: flex; gap: 14px; }
 .spell-read { border: 0; background: none; color: inherit; opacity: 0.6; cursor: pointer; }
 .spell-read:hover, .spell-read[aria-expanded="true"] { opacity: 1; }
+
+/* Dark mode: the sheet art is drawn for white paper, so the whole sheet (and the chat cards that reuse it) is inverted (hue kept) instead of redrawn.
+   Art (scrolls, frames) is inverted with it; coloured pictures (coins, the inspiration gif) are inverted back, since the two filters commute. */
+:root[data-theme="dark"] .sheet.paper, :root[data-theme="dark"] .feature-print { background: #dedede; filter: invert(1) hue-rotate(180deg); }
+/* a roll card keeps its white background: it has to match the white fill of the frame art it holds */
+:root[data-theme="dark"] .roll-card { filter: invert(1) hue-rotate(180deg); }
+:root[data-theme="dark"] .sheet.paper .coin-label img, :root[data-theme="dark"] .sheet.paper img[src$=".gif"] { filter: invert(1) hue-rotate(180deg); }
