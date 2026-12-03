@@ -41,8 +41,8 @@ function flatten(node) {
   if (typeof node === "string") return stripTags(node);
   if (node?.type === "list") return node.items.map((item) => `• ${flatten(item)}`).join("\n");
   if (node?.type === "table") return (node.rows ?? []).map((row) => row.map(flatten).join(" | ")).join("\n");
-  if (node?.entries) return [node.name && `${node.name}.`, ...node.entries.map(flatten)].filter(Boolean).join("\n");
-  if (node?.entry) return `${node.name ? `${node.name}. ` : ""}${flatten(node.entry)}`;
+  if (node?.entries) return [node.name && `${stripTags(node.name)}.`, ...node.entries.map(flatten)].filter(Boolean).join("\n");
+  if (node?.entry) return `${node.name ? `${stripTags(node.name)}. ` : ""}${flatten(node.entry)}`;
   return "";
 }
 export const flattenAll = (nodes = []) => nodes.map(flatten).filter(Boolean).join("\n");

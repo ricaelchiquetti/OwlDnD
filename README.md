@@ -1,6 +1,6 @@
 # OwlDnD
 
-Extensão do Owlbear Rodeo para D&D 5e: Diário (personagens e NPCs), ficha de personagem, Códice (magias, bestiário e mapas do 5etools), chat com dados, iniciativa e barra de vida sobre o token.
+Extensão do Owlbear Rodeo para D&D 5e: Diário (personagens e NPCs), ficha de personagem, Códice (magias, bestiário, mapas e itens do 5etools), chat com dados, iniciativa e barra de vida sobre o token.
 
 ## Instalar
 
@@ -35,6 +35,7 @@ npm run build
 | Tema (claro/escuro) | localStorage | `owldnd.theme` | Só o próprio navegador |
 | Códice: magias importadas | localStorage | `owldnd.codex.spells` | Só o próprio navegador |
 | Códice: bestiário importado | IndexedDB | `owldnd.codex` / `bestiary` | Só o próprio navegador |
+| Códice: itens importados | IndexedDB | `owldnd.codex.items` / `items` | Só o próprio navegador |
 | Códice: metadados dos mapas importados (sem imagens) | IndexedDB | `owldnd.codex.maps` / `maps` | Só o próprio navegador |
 | Barra de vida sobre o token | Itens **locais** da cena (não são salvos) | metadata `owldnd/hp-overlay` | Só quem a vê; é desenhada de novo a cada seleção |
 
@@ -63,11 +64,12 @@ Menu de contexto de um token da camada *Personagem* (`src/background.js`): **Lin
 Num ataque da ficha (nome ou bônus + dano), se o d20 mantido atingir o alcance de crítico da arma (padrão 20; um 1 nunca é crítico), os dados de cada linha de dano são rolados em dobro e o cartão mostra "Crítico!"; o valor fixo não dobra. Os botões da ficha (atributos, resistências, perícias, ferramentas, ataques, iniciativa) mandam uma rolagem de d20 ao chat. O seletor **Rolagens** (Vantagem / Normal / Desvantagem), acima de *Características*, define o modo padrão; Shift (vantagem) e Ctrl/Cmd (desvantagem) no clique têm prioridade. A escolha do seletor não é salva.
 
 ### Códice (5etools)
-Aba com três sub-abas. Nada do conteúdo vai embutido no app: cada usuário importa por URL (padrão: mirror no jsDelivr; os campos são editáveis para self-host) e o conteúdo fica só no navegador de quem importou (conteúdo da WotC).
+Aba com quatro sub-abas. Nada do conteúdo vai embutido no app: cada usuário importa por URL (padrão: mirror no jsDelivr; os campos são editáveis para self-host) e o conteúdo fica só no navegador de quem importou (conteúdo da WotC).
 - **Magias:** importa por livro, filtra por nome e nível, e **Adicionar** copia a magia para a ficha de um personagem.
 - **Bestiário:** importa por livro, filtra por nome, ND, tipo, tamanho e fonte, mostra token e arte (repositório `5etools-img`, URL própria) e **Criar NPC** gera o NPC no Diário com o token como imagem. Fica em IndexedDB porque o catálogo completo passa do limite do localStorage. Fora de escopo: magias do monstro e variantes.
 - **Mapas:** importa os mapas das aventuras (só metadados; a cena aponta para a imagem no CDN). Só o mestre vê **Adicionar à cena** (centro da tela, na escala da grade quadrada) e **Criar cena** (o Owlbear pergunta se é cena nova ou existente). Mapas com versão do jogador (sem segredos e armadilhas) têm uma opção para trocar. Grade hexagonal ou sem grade entra sem ajuste de escala.
-- Specs: `spec-codex-import.md`, `spec-bestiario.md`, `spec-mapas.md`. Código: `src/codex.js`, `src/bestiary.js`, `src/maps.js`, `src/mapScene.js`, `src/views/Codex*.vue`.
+- **Itens:** importa `items.json`, os itens base e as variantes geradas ("+1 Longsword" etc., combinando `magicvariants` com cada item base). **Adicionar à ficha** põe o item no equipamento, **não equipado**, já com os efeitos mapeados (atributo definir/somar, CA, salvaguardas; bônus de armadura em `acBonus`), e as armas também criam o ataque (dano, atributo FOR/DES, bônus mágico). Efeitos sem campo na ficha (resistência, velocidade, cargas, sintonia) ficam só na descrição.
+- Specs: `spec-codex-import.md`, `spec-bestiario.md`, `spec-mapas.md`, `spec-itens.md`. Código: `src/codex.js`, `src/bestiary.js`, `src/maps.js`, `src/mapScene.js`, `src/items.js`, `src/views/Codex*.vue`.
 
 ### Chat
 `/r 2d6+3` rola dados; texto simples vai direto ao histórico. As rolagens da ficha viram cartões. Cada mensagem é gravada na metadata da cena (`owldnd/chat/<id>`) e todos a recebem por `scene.onMetadataChange`; não há mais broadcast. A lógica (ordem, corte em 50, ignorar chaves de outras extensões) está em `src/chat.js`.
@@ -86,7 +88,7 @@ src/background.js     menus de contexto, barra de vida
 src/store.js          Diário, fichas e chat (leitura/gravação)
 src/journal.js        tipos, visibilidade e chaves de metadata
 src/sheet.js          modelo e cálculos da ficha
-src/codex.js, bestiary.js, maps.js   Códice (magias, bestiário, mapas)
+src/codex.js, bestiary.js, maps.js, items.js   Códice (magias, bestiário, mapas, itens)
 src/chat.js           dados, rolagens e cartões
 src/hp.js, hpOverlay.js, views/HpEdit.vue   barra de vida
 src/initiative*.js    iniciativa

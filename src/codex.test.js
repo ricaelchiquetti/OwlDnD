@@ -107,6 +107,11 @@ describe("convertSpell", () => {
     expect(convertSpell(nested).spell.description).toBe("Extra choices animal form may apply.");
   });
 
+  it("CA4 strips tags from the names of nested blocks too", () => {
+    const named = { ...fireball, entries: [{ type: "entries", name: "{@creature griffon||Bronze Griffon}", entries: ["A statuette."] }] };
+    expect(convertSpell(named).spell.description).toBe("griffon.\nA statuette.");
+  });
+
   it("CA5 level 0 is a cantrip, special range and self/touch", () => {
     const { level, spell } = convertSpell({ ...fireball, level: 0, range: { type: "point", distance: { type: "touch" } } });
     expect(level).toBe(0);
