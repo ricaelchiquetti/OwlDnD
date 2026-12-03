@@ -79,12 +79,12 @@ const HP_EDIT_HEIGHT = 52;
 const HP_EDIT_OFFSET = 6;
 
 // Opens over the clicked bar (a local scene item) at its screen position. The popover can't follow the token, so it is short-lived (closes on click-away).
-export async function showHpEdit(barItemId, sheetId, kind) {
+export async function showHpEdit(barItemId, sheetId, kind, tokenId) {
   const bounds = await OBR.scene.local.getItemBounds([barItemId]);
   const top = await OBR.viewport.transformPoint({ x: bounds.center.x, y: bounds.min.y });
   return OBR.popover.open({
     id: HP_EDIT_ID,
-    url: assetUrl(`hp-edit.html?sheet=${encodeURIComponent(sheetId)}&kind=${kind}`),
+    url: assetUrl(`hp-edit.html?sheet=${encodeURIComponent(sheetId)}&kind=${kind}&token=${encodeURIComponent(tokenId)}`),
     width: HP_EDIT_WIDTH,
     height: HP_EDIT_HEIGHT,
     anchorReference: "POSITION",

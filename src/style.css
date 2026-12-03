@@ -177,3 +177,5 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .spell-card > strong, .spell-card > .muted { display: block; padding: 0 10px; }
 .spell-card > .map-thumb ~ button { margin: 8px 10px 10px; width: calc(100% - 20px); }
 .player-pick { padding: 4px 10px; font-size: 12px; }
+.items li.with-action { display: flex; gap: 6px; }
+.items .add-token { width: auto; flex: none; justify-content: center; padding: 10px 14px; font-weight: 700; }

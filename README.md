@@ -29,6 +29,7 @@ npm run build
 | Fichas dos personagens | Metadata da **sala** | `owldnd/sheet/<id>` | Todos (filtrado por `isVisible`) |
 | Vínculo token → ficha | Metadata do **token** | `owldnd/sheet` (guarda o id da ficha) | Todos |
 | Iniciativa de cada token | Metadata do **token** | `owldnd/initiative` (`{ value, bonus }`) | Todos |
+| PV atual de **NPC** (por token) | Metadata do **token** | `owldnd/hp` (`{ current, temp }`) | Todos |
 | Turno e rodada da iniciativa | Metadata da **cena** | `owldnd/turn` | Todos |
 | Histórico do chat | Metadata da **cena** (uma chave por mensagem, máx. 50 por cena) | `owldnd/chat/<id>` | Todos na cena |
 | Idioma | localStorage | `owldnd.locale` | Só o próprio navegador |
@@ -56,6 +57,11 @@ npm run build
 - Visibilidade (`src/journal.js`): o mestre e o dono sempre veem; `ALL` mostra a todos; `PLAYERS` mostra só aos jogadores escolhidos.
 - Criar personagens (`src/characters.js`): o seletor de assets do Owlbear cria uma entrada do Diário por imagem e uma ficha vazia. A URL da imagem fica no item (`image`) e aparece como ícone ao lado do nome. Personagens antigos recebem a imagem quando um token é vinculado a eles.
 - A ficha abre num popover (`src/views/ItemModal.vue`) e é editada por `setPath`, sempre gravando a ficha inteira.
+
+### Adicionar à cena
+Botão **＋** no topo da ficha e em cada item do Diário (mestre: qualquer item; jogador: só o próprio personagem; NPC só o mestre). Cria na camada *Personagem*, no centro da sua tela e alinhado à grade, um token já ligado à ficha: imagem e nome do item, tamanho pelo `tokenSize` do NPC (personagem = 1 quadrado) e sempre visível aos jogadores. Adicionar o mesmo item de novo desloca cada token uma célula. Arrastar a ficha para o mapa não existe no SDK do Owlbear. Código: `src/sceneToken.js`, `src/tokenPlan.js`.
+
+**PV por token:** o PV atual de um NPC fica no token (`owldnd/hp`), então vários tokens do mesmo NPC têm vida independente; o máximo vem da ficha. O de um personagem continua na ficha. Token de NPC sem essa chave (anterior a isso) usa o PV da ficha até o primeiro dano. Código: `src/tokenHp.js`, `src/hpStore.js`.
 
 ### Vincular token e abrir a ficha
 Menu de contexto de um token da camada *Personagem* (`src/background.js`): **Link character**, **Open sheet**, **HP temp** (só aparece com vida temporária > 0), **HP** (campo que aceita `-5`, `+5`, `12`), **Add to initiative**, **Remove from initiative**.

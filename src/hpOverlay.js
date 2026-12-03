@@ -3,6 +3,7 @@ import { JOURNAL_KEY, SHEET_TOKEN_KEY, readSheets, isVisible } from "./journal.j
 import { armorClass } from "./sheet.js";
 import { normalizeAnySheet } from "./npc.js";
 import { hpBarModel, pillPoints, shieldPoints } from "./hp.js";
+import { hpOfToken } from "./tokenHp.js";
 import { showHpEdit } from "./itemModal.js";
 import { setTempMenu } from "./hpTempMenu.js";
 
@@ -80,7 +81,7 @@ async function modelFor(token) {
   const sheet = readSheets(metadata)[sheetId];
   if (!entry || !sheet || !isVisible(entry, { id, role })) return null;
   const normalized = normalizeAnySheet(sheet);
-  const model = hpBarModel(normalized.combat);
+  const model = hpBarModel(hpOfToken(normalized, token.metadata));
   return model && { ...model, ac: normalized.npc ? normalized.combat.ac : armorClass(normalized) };
 }
 
@@ -98,7 +99,7 @@ async function handleBarClick({ tokenId, kind, pillId }) {
   await OBR.player.select([tokenId]);
   const [token] = await OBR.scene.items.getItems([tokenId]);
   const sheetId = token?.metadata?.[SHEET_TOKEN_KEY];
-  if (sheetId) await showHpEdit(pillId, sheetId, kind);
+  if (sheetId) await showHpEdit(pillId, sheetId, kind, tokenId);
 }
 
 // Redraws the bar for the current selection: one linked token shows it, anything else clears it.

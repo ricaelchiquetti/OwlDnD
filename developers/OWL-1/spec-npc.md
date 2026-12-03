@@ -44,6 +44,8 @@ Modificador de atributo = `floor((score-10)/2)`. Perícia/salvaguarda mostram o 
 - CA15 NPC aparece no LinkModal para vincular token.
 - CA16 Fichas antigas/parciais abrem sem quebrar (defaults).
 
+> **Atualização:** o PV atual do NPC agora vive no token (`owldnd/hp`), não na ficha; ver `spec-token-cena.md`. O que está abaixo sobre a barra ler `combat.hpCurrent` vale só como fallback de tokens antigos.
+
 ## Fora de escopo
 Migração de notas existentes (ficam ocultas), import de bestiário/SRD, cálculo automático de CR/XP, magias do NPC, regras de ações lendárias/míticas (só texto).
 

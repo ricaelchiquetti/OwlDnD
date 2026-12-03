@@ -2,6 +2,8 @@
 import { computed } from "vue";
 import { t } from "../i18n.js";
 import { items, user, connected } from "../store.js";
+import { canAddToScene } from "../tokenPlan.js";
+import { addItemToScene } from "../addToScene.js";
 import { isVisible } from "../journal.js";
 import { openItem } from "../itemModal.js";
 import { createCharacters, createNpcs } from "../characters.js";
@@ -18,7 +20,7 @@ const visibleItems = computed(() => items.value.filter((i) => isVisible(i, user.
   <p v-if="!connected" class="muted">{{ t("journal.offline") }}</p>
   <p v-else-if="!visibleItems.length" class="muted">{{ t("journal.empty") }}</p>
   <ul class="items">
-    <li v-for="item in visibleItems" :key="item.id">
+    <li v-for="item in visibleItems" :key="item.id" class="with-action">
       <button @click="openItem(item.id)">
         <span class="item-title">
           <img v-if="item.image" class="avatar" :src="item.image" alt="" />
@@ -26,6 +28,7 @@ const visibleItems = computed(() => items.value.filter((i) => isVisible(i, user.
         </span>
         <span class="muted">{{ t(`kind.${item.kind}`) }}</span>
       </button>
+      <button v-if="canAddToScene(item, user)" type="button" class="add-token" :disabled="!connected" :title="t('scene.add')" :aria-label="t('scene.add')" @click="addItemToScene(item)">＋</button>
     </li>
   </ul>
 </template>

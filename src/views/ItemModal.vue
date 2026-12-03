@@ -1,7 +1,9 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { t } from "../i18n.js";
-import { items, sheets, user, saveSheet, saveItems } from "../store.js";
+import { items, sheets, user, connected, saveSheet, saveItems } from "../store.js";
+import { canAddToScene } from "../tokenPlan.js";
+import { addItemToScene } from "../addToScene.js";
 import { Kind, isVisible, canChangeVisibility } from "../journal.js";
 import { normalizeSheet, setPath } from "../sheet.js";
 import { normalizeNpc, setNpcPath, npcModifier } from "../npc.js";
@@ -102,6 +104,7 @@ const rename = (title) => title.trim() && saveItems(items.value.map((i) => (i.id
     <header @pointerdown="startMove">
       <strong>{{ item.title }}</strong>
       <span>
+        <button v-if="hasSheet && canAddToScene(item, user)" type="button" :disabled="!connected" :title="t('scene.add')" :aria-label="t('scene.add')" @pointerdown.stop @click="addItemToScene(item)">＋</button>
         <button type="button" :aria-label="minimized ? 'Restore' : 'Minimize'" @pointerdown.stop @click="toggleMinimize">{{ minimized ? "▢" : "–" }}</button>
         <button type="button" aria-label="Close" @pointerdown.stop @click="closeFrame">×</button>
       </span>
