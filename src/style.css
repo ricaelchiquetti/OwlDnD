@@ -227,3 +227,6 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .settings-card .class-row .danger { width: auto; padding: 4px 10px; }
 .class-head { font-size: 11px; font-weight: 600; opacity: 0.75; }
 .class-head .spacer { width: 30px; }
+
+/* ficha só de leitura: campos travados, mas os botões de rolagem continuam */
+.sheet.readonly input, .sheet.readonly select, .sheet.readonly textarea { pointer-events: none; }

@@ -83,7 +83,7 @@ const readRows = computed(() => textFields.map((key) => [key, props.npc[key]]).f
       <hr />
       <div class="abilities">
         <div v-for="a in abilities" :key="a" class="ability-pill">
-          <b>{{ t(`ability.${a}`).slice(0, 3) }}</b>
+          <button type="button" class="roll-link" :title="t('rolls.rollTitle')" @click="rollCheck(`${t(`ability.${a}`)} (${t('rolls.check')})`, npcModifier(npc.abilities[a]), $event)"><b>{{ t(`ability.${a}`).slice(0, 3) }}</b></button>
           <button type="button" class="roll-link" :title="t('rolls.rollTitle')" @click="rollCheck(`${t(`ability.${a}`)} (${t('rolls.check')})`, npcModifier(npc.abilities[a]), $event)">{{ npc.abilities[a] }}</button>
           <button type="button" class="roll-link" :title="t('rolls.rollTitle')" @click="rollCheck(`${t(`ability.${a}`)} (${t('rolls.check')})`, npcModifier(npc.abilities[a]), $event)">({{ signed(npcModifier(npc.abilities[a])) }})</button>
         </div>

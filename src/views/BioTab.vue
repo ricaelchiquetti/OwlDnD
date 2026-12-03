@@ -14,7 +14,7 @@ const set = (path, value) => emit("update", path, value);
 </script>
 
 <template>
-  <fieldset :disabled="!editable" class="sheet paper">
+  <fieldset class="sheet paper" :class="{ readonly: !editable }">
     <header class="sheet-header">
       <div class="banner">
         <img :src="assetUrl('img/BioScroll.svg')" alt="" />

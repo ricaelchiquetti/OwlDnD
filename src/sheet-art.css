@@ -17,7 +17,9 @@
 /* ability cards */
 .col.abilities { padding: 10px 8px; gap: 8px; background: url(/img/ability-back.svg) center / 100% 100% no-repeat; }
 .ability { position: relative; aspect-ratio: 53.25 / 62.43; background: url(/img/ability-CHA.svg) center / 100% 100% no-repeat; }
-.ability > span { position: absolute; top: 9%; left: 7%; right: 7%; text-align: center; font-size: 8px; letter-spacing: -0.2px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ability > span, .ability > .ability-name { background: transparent; border: 0; padding: 0; color: inherit; font-family: inherit; cursor: pointer; }
+.ability > .ability-name:hover { color: #58180d; }
+.ability > span, .ability > .ability-name { position: absolute; top: 9%; left: 7%; right: 7%; text-align: center; font-size: 8px; letter-spacing: -0.2px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ability > strong, .ability > .ability-roll { position: absolute; top: 33%; left: 0; right: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; text-align: center; font-size: 26px; line-height: 1; }
 .ability > .ability-roll { cursor: pointer; }
 .ability > .ability-roll:hover { color: #58180d; }

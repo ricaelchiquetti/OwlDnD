@@ -95,7 +95,7 @@ async function rollInitiative(mode) {
     failed(error);
   }
 }
-const updateSheet = (path, value) => saveSheet(itemId, (isNpc.value ? setNpcPath : setPath)(sheet.value, path, value));
+const updateSheet = (path, value) => editable.value && saveSheet(itemId, (isNpc.value ? setNpcPath : setPath)(sheet.value, path, value));
 const rename = (title) => title.trim() && saveItems(items.value.map((i) => (i.id === itemId ? { ...i, title: title.trim() } : i)));
 </script>
 

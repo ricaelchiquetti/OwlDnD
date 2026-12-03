@@ -59,7 +59,7 @@ const visibleFeatures = computed(() => featureIndexes(props.sheet.features, quer
 </script>
 
 <template>
-  <fieldset :disabled="!editable" class="sheet paper">
+  <fieldset class="sheet paper" :class="{ readonly: !editable }">
     <header class="sheet-header">
       <div class="banner">
         <img :src="assetUrl('img/CharScroll.svg')" alt="" />
@@ -89,7 +89,7 @@ const visibleFeatures = computed(() => featureIndexes(props.sheet.features, quer
     <div class="sheet-columns">
       <div class="col abilities">
         <div v-for="a in abilities" :key="a" class="ability" :class="{ modified: abilityScoreModified(sheet, a) }">
-          <span>{{ t(`ability.${a}`) }}</span>
+          <button type="button" class="ability-name" :title="t('rolls.rollTitle')" @click="rollCheck(`${t(`ability.${a}`)} (${t('rolls.check')})`, modifierFor(sheet, a), $event)">{{ t(`ability.${a}`) }}</button>
           <button type="button" class="ability-roll" :title="t('rolls.rollTitle')" @click="rollCheck(`${t(`ability.${a}`)} (${t('rolls.check')})`, modifierFor(sheet, a), $event)">{{ signed(modifierFor(sheet, a)) }}</button>
           <i v-if="abilityScoreModified(sheet, a)" class="ability-mark" :title="`${t('effects.base')} ${sheet.abilities[a]}`">★</i>
           <input type="number" min="1" max="30" :aria-label="t(`ability.${a}`)" :value="editingAbility === a ? sheet.abilities[a] : abilityScore(sheet, a)"
