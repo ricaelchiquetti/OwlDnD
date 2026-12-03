@@ -84,6 +84,7 @@ export const messages = {
     "codex.tabSpells": "Spells", "codex.tabBestiary": "Bestiary", "codex.imgUrl": "5etools images URL", "codex.imgUrlHint": "Address of the images repository (5etools-img), used for tokens and art.",
     "codex.monstersImported": "monsters imported", "codex.searchMonsters": "Search monsters", "codex.cr": "CR", "codex.size": "Size", "codex.type": "Type", "codex.allCr": "All CR", "codex.allTypes": "All types", "codex.allSizes": "All sizes", "codex.allSources": "All sources",
     "codex.emptyBestiary": "No monsters imported yet.", "codex.createNpc": "Create NPC", "codex.npcCreated": "NPC created in the Journal.", "codex.ac": "AC", "codex.hp": "HP", "codex.speed": "Speed",
+    "codex.tabMaps": "Maps", "codex.loadAdventures": "Load adventures", "codex.adventures": "Adventures", "codex.searchMaps": "Search maps", "codex.allAdventures": "All adventures", "codex.emptyMaps": "No maps imported yet.", "codex.mapsImported": "maps imported", "codex.addToScene": "Add to scene", "codex.mapAdded": "Map added to the scene.", "codex.createScene": "Create scene", "codex.playerVersion": "Player version (no secrets or traps)", "codex.sceneCreated": "Scene created in your library.", "codex.sceneUnscaled": "Scene created without grid scaling (no square grid).", "codex.mapUnscaled": "Map added without grid scaling (no square grid).",
   },
   "pt-BR": {
     "settings.mainClass": "classe principal",
@@ -168,6 +169,7 @@ export const messages = {
     "codex.tabSpells": "Magias", "codex.tabBestiary": "Bestiário", "codex.imgUrl": "URL das imagens do 5etools", "codex.imgUrlHint": "Endereço do repositório de imagens (5etools-img), usado para tokens e arte.",
     "codex.monstersImported": "monstros importados", "codex.searchMonsters": "Buscar monstros", "codex.cr": "ND", "codex.size": "Tamanho", "codex.type": "Tipo", "codex.allCr": "Todos os ND", "codex.allTypes": "Todos os tipos", "codex.allSizes": "Todos os tamanhos", "codex.allSources": "Todas as fontes",
     "codex.emptyBestiary": "Nenhum monstro importado ainda.", "codex.createNpc": "Criar NPC", "codex.npcCreated": "NPC criado no Diário.", "codex.ac": "CA", "codex.hp": "PV", "codex.speed": "Deslocamento",
+    "codex.tabMaps": "Mapas", "codex.loadAdventures": "Carregar aventuras", "codex.adventures": "Aventuras", "codex.searchMaps": "Buscar mapas", "codex.allAdventures": "Todas as aventuras", "codex.emptyMaps": "Nenhum mapa importado ainda.", "codex.mapsImported": "mapas importados", "codex.addToScene": "Adicionar à cena", "codex.mapAdded": "Mapa adicionado à cena.", "codex.createScene": "Criar cena", "codex.playerVersion": "Versão do jogador (sem segredos e armadilhas)", "codex.sceneCreated": "Cena criada na sua biblioteca.", "codex.sceneUnscaled": "Cena criada sem ajuste de escala (sem grade quadrada).", "codex.mapUnscaled": "Mapa adicionado sem ajuste de escala (sem grade quadrada).",
   },
 };
 

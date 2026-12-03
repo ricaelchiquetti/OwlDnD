@@ -3,8 +3,9 @@ import { ref } from "vue";
 import { t } from "../i18n.js";
 import CodexSpells from "./CodexSpells.vue";
 import CodexBestiary from "./CodexBestiary.vue";
+import CodexMaps from "./CodexMaps.vue";
 
-const SECTIONS = [{ id: "spells", view: CodexSpells, label: "codex.tabSpells" }, { id: "bestiary", view: CodexBestiary, label: "codex.tabBestiary" }];
+const SECTIONS = [{ id: "spells", view: CodexSpells, label: "codex.tabSpells" }, { id: "bestiary", view: CodexBestiary, label: "codex.tabBestiary" }, { id: "maps", view: CodexMaps, label: "codex.tabMaps" }];
 const current = ref(SECTIONS[0]);
 </script>
 

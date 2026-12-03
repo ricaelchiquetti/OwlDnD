@@ -173,3 +173,7 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .subtabs button.active { border-color: #7c5cff; color: #7c5cff; }
 .monster-head { display: flex; align-items: center; gap: 8px; }
 .monster-art { max-width: 100%; max-height: 220px; object-fit: contain; display: block; margin: 0 auto 8px; }
+.map-thumb { width: 100%; max-height: 140px; object-fit: contain; display: block; }
+.spell-card > strong, .spell-card > .muted { display: block; padding: 0 10px; }
+.spell-card > .map-thumb ~ button { margin: 8px 10px 10px; width: calc(100% - 20px); }
+.player-pick { padding: 4px 10px; font-size: 12px; }
