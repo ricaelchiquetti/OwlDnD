@@ -30,6 +30,10 @@ export function createSheetsDb({ url, anonKey, roomId, fetch = globalThis.fetch 
       const rows = await (await request(`?${room}&select=id,data`)).json();
       return Object.fromEntries(rows.map(({ id, data }) => [id, data]));
     },
+    async get(id) {
+      const [row] = await (await request(`?${room}&id=eq.${encodeURIComponent(id)}&select=id,data`)).json();
+      return row?.data ?? null;
+    },
     async save(id, data) {
       const body = JSON.stringify({ room_id: roomId, id, data });
       await request("?on_conflict=room_id,id", { method: "POST", headers: { ...headers, Prefer: "resolution=merge-duplicates" }, body });

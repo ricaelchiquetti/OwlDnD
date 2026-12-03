@@ -6,6 +6,7 @@ import { Theme, theme, setTheme } from "../theme.js";
 import { connected, user } from "../store.js";
 import { measureAll, checkWriteAccess } from "../storageProbe.js";
 import { limitSummary, formatKb } from "../probe.js";
+import DbSettings from "./DbSettings.vue";
 
 const MARKER_KEY = "owldnd/persistence-marker";
 const marker = ref({ player: null, browser: null });
@@ -61,6 +62,7 @@ function verdict(result) {
 </script>
 
 <template>
+  <DbSettings />
   <label>
     {{ t("settings.language") }}
     <select :value="locale" @change="setLocale($event.target.value)">

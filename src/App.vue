@@ -5,6 +5,7 @@ import Chat from "./views/Chat.vue";
 import Journal from "./views/Journal.vue";
 import Codex from "./views/Codex.vue";
 import Settings from "./views/Settings.vue";
+import DbBanner from "./views/DbBanner.vue";
 
 
 const tabs = [
@@ -23,6 +24,7 @@ const active = ref("journal");
       <span>{{ t(`tab.${tab.id}`) }}</span>
     </button>
   </nav>
+  <DbBanner />
   <main>
     <component :is="tabs.find((x) => x.id === active).view" />
   </main>

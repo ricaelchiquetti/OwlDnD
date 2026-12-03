@@ -1,5 +1,6 @@
 import OBR, { buildCurve, buildText } from "@owlbear-rodeo/sdk";
-import { JOURNAL_KEY, SHEET_TOKEN_KEY, readSheets, isVisible } from "./journal.js";
+import { JOURNAL_KEY, SHEET_TOKEN_KEY, isVisible } from "./journal.js";
+import { readSheet } from "./sheetSource.js";
 import { armorClass } from "./sheet.js";
 import { normalizeAnySheet } from "./npc.js";
 import { hpBarModel, pillPoints, shieldPoints } from "./hp.js";
@@ -78,7 +79,7 @@ async function modelFor(token) {
   if (!sheetId) return null;
   const [metadata, id, role] = await Promise.all([OBR.room.getMetadata(), OBR.player.getId(), OBR.player.getRole()]);
   const entry = (metadata[JOURNAL_KEY]?.items ?? []).find((i) => i.id === sheetId);
-  const sheet = readSheets(metadata)[sheetId];
+  const sheet = await readSheet(metadata, sheetId);
   if (!entry || !sheet || !isVisible(entry, { id, role })) return null;
   const normalized = normalizeAnySheet(sheet);
   const model = hpBarModel(hpOfToken(normalized, token.metadata));

@@ -19,7 +19,8 @@ function fakeSupabase() {
       rows.delete(key(roomId, eq(searchParams, "id")));
       return respond([]);
     }
-    return respond([...rows.values()].filter((r) => r.room_id === roomId).map(({ id, data }) => ({ id, data })));
+    const id = eq(searchParams, "id");
+    return respond([...rows.values()].filter((r) => r.room_id === roomId && (id === undefined || r.id === id)).map(({ id: rowId, data }) => ({ id: rowId, data })));
   };
   return { fetch, rows };
 }
@@ -52,6 +53,16 @@ describe("sheetsDb", () => {
     await db.save("s1", { name: "Ana 2" });
 
     expect(await db.load()).toEqual({ s1: { name: "Ana 2" }, s2: { name: "Bia" } });
+  });
+
+  it("CA4 get reads a single sheet of the room, or null when it does not exist", async () => {
+    const server = fakeSupabase();
+    await connect(server, "room-a").save("s1", { name: "Ana" });
+    await connect(server, "room-a").save("s2", { name: "Bia" });
+    await connect(server, "room-b").save("s3", { name: "Cris" });
+
+    expect(await connect(server, "room-a").get("s1")).toEqual({ name: "Ana" });
+    expect(await connect(server, "room-a").get("s3")).toBeNull();
   });
 
   it("CA7 remove deletes only that room's sheet", async () => {

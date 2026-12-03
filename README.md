@@ -21,12 +21,49 @@ npm test         # testes (vitest)
 npm run build
 ```
 
+## Configurar o banco (Supabase)
+
+As fichas podem ficar num banco Supabase, em vez da metadata da sala (que aceita só 16 kB no total e comporta poucas fichas). **Só o mestre configura**; todos os jogadores da sala passam a usar o mesmo banco. Sem configuração, a extensão continua gravando na metadata da sala, como antes.
+
+### 1. Criar o projeto
+1. Crie uma conta em [supabase.com](https://supabase.com) e um **New project** (o plano gratuito basta).
+2. Escolha a região mais próxima dos jogadores (no Brasil: *South America (São Paulo)*) e gere uma senha do banco. Guarde a senha: a extensão não a usa, mas o painel a exige.
+3. Nas opções de segurança do assistente:
+   - **Enable Data API:** marcado (é obrigatório: a extensão fala com a API REST).
+   - **Grant API access to new tables automatically:** desmarcado (o script do passo 2 libera só a tabela das fichas).
+   - **Enable RLS on new tables automatically:** marcado (tabelas novas nascem protegidas).
+4. Não precisa ativar o Realtime.
+
+### 2. Criar a tabela
+No painel, abra **SQL Editor**, cole o conteúdo de [`developers/OWL-1/sheets.sql`](developers/OWL-1/sheets.sql) e rode uma vez. O Supabase avisa que a consulta "inclui operações destrutivas": são só `drop policy/trigger if exists` de objetos que o próprio script cria (num projeto novo não existe nada para apagar). Confira depois, no **Table Editor**, se a tabela `sheets` apareceu (com 4 policies em *Authentication → Policies*).
+
+### 3. Copiar a URL e a chave
+Em **Project Settings → API**, copie:
+- **Project URL** (`https://xxxx.supabase.co`);
+- a chave **anon** / **publishable** (`sb_publishable_...`).
+
+> **Use só a chave pública (anon/publishable).** Nunca a `service_role` nem a `sb_secret_...`: o valor fica visível a todos da sala, e a extensão recusa chaves secretas. A proteção dos dados vem do RLS da tabela, não do sigilo da chave.
+
+### 4. Configurar na extensão
+No Owlbear, abra a extensão → **Configurações** → **Banco de dados**, cole a URL e a chave, clique em **Testar conexão** e, se aparecer *Conectado*, em **Salvar**. A configuração fica gravada na sala (`owldnd/db`) e todos passam a usá-la sem recarregar. As fichas que ainda estavam na sala são copiadas para o banco pelo mestre, uma única vez, e só depois removidas da metadata.
+
+### Limites e cuidados
+- **Isolamento por sala, não autenticação:** o banco separa as salas pelo id da sala (cabeçalho `x-room-id`). Quem souber o id de outra sala consegue ler as fichas dela pela API. É pensado para jogar entre amigos.
+- Qualquer jogador consegue, por fora da tela, sobrescrever a configuração da sala; a restrição ao mestre vale só na interface.
+- **Projeto gratuito pausa por inatividade.** Se aparecer "Banco indisponível", o dono precisa clicar em *Restore project* no painel. Os dados não são apagados.
+- Cada ficha tem um teto de 100 kB no banco.
+- Os dados dos jogadores ficam fora do Owlbear, no seu projeto Supabase.
+- **Nunca commite** a senha do banco nem chaves secretas; `.env` está no `.gitignore`.
+
 ## Onde cada coisa é salva
 
 | Dado | Onde | Chave | Quem enxerga |
 |---|---|---|---|
 | Lista do Diário (título, tipo, dono, visibilidade, imagem do personagem) | Metadata da **sala** | `owldnd/journal` | Todos (filtrado por `isVisible` na tela) |
-| Fichas dos personagens | Metadata da **sala** | `owldnd/sheet/<id>` | Todos (filtrado por `isVisible`) |
+| Fichas (com o banco configurado) | **Supabase** (tabela `sheets`, por sala) | linha `(room_id, id)` | Todos da sala (filtrado por `isVisible` na tela) |
+| Fichas (sem banco configurado) | Metadata da **sala** | `owldnd/sheet/<id>` | Todos (filtrado por `isVisible`) |
+| Configuração do banco (URL + chave pública) | Metadata da **sala** | `owldnd/db` | Todos (por isso só a chave pública é aceita) |
+| Marcador de revisão de cada ficha | Metadata da **sala** | `owldnd/rev/<id>` (timestamp) | Todos; avisa que a ficha mudou no banco |
 | Vínculo token → ficha | Metadata do **token** | `owldnd/sheet` (guarda o id da ficha) | Todos |
 | Iniciativa de cada token | Metadata do **token** | `owldnd/initiative` (`{ value, bonus }`) | Todos |
 | PV atual de **NPC** (por token) | Metadata do **token** | `owldnd/hp` (`{ current, temp }`) | Todos |
@@ -42,7 +79,7 @@ npm run build
 
 ### Limites e consequências
 
-- **Sala: 16 kB no total, compartilhados com todas as extensões.** Uma ficha preenchida tem ~13 kB e uma vazia ~1,5 kB, então hoje só cabem poucas fichas. No teste real, a sala aceitou cerca de 11,5 kB no total.
+- **Sala: 16 kB no total, compartilhados com todas as extensões** (vale para o Diário e, sem banco configurado, para as fichas). Uma ficha preenchida tem ~13 kB e uma vazia ~1,5 kB, então hoje só cabem poucas fichas. No teste real, a sala aceitou cerca de 11,5 kB no total.
 - **Cena, token e jogador:** sem limite encontrado até 256 kB (Configurações → *Teste de armazenamento*).
 - **Metadata do jogador não persiste:** é limpa ao dar F5 ou reconectar (confirmado no teste *A metadata do jogador sobrevive?*). Por isso a extensão não a usa.
 - **O chat é por cena:** cada cena tem o seu histórico (cena nova = chat vazio), limitado a 50 mensagens; a 51ª apaga a mais antiga. Sem cena aberta, o chat avisa e não envia. Por ser metadata da cena, pela documentação do Owlbear as mensagens entram na pilha de desfazer (Ctrl+Z) de quem as enviou, e duplicar a cena leva o chat junto. O histórico antigo (localStorage) foi descartado.
@@ -92,6 +129,7 @@ Botão na barra de ferramentas esquerda abre o rastreador para todos. A iniciati
 ```
 src/background.js     menus de contexto, barra de vida
 src/store.js          Diário, fichas e chat (leitura/gravação)
+src/sheetsDb.js, dbConfig.js, sheetRevs.js, sheetSource.js   banco Supabase: cliente, configuração, sincronização e leitura pelo segundo plano
 src/journal.js        tipos, visibilidade e chaves de metadata
 src/sheet.js          modelo e cálculos da ficha
 src/codex.js, bestiary.js, maps.js, items.js   Códice (magias, bestiário, mapas, itens)
