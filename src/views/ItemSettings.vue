@@ -23,19 +23,23 @@ const remove = async () => {
 </script>
 
 <template>
-  <div v-if="editable()" class="item-settings">
-    <label>
-      {{ t("journal.visibility") }}
+  <div v-if="editable()" class="item-settings settings">
+    <section class="settings-card">
+    <label class="field">
+      <span>{{ t("journal.visibility") }}</span>
       <select :value="item.visibility" @change="changeVisibility($event.target.value)">
         <option v-for="v in visibilityOptions" :key="v" :value="v">{{ t(`visibility.${v}`) }}</option>
       </select>
     </label>
     <div v-if="item.visibility === Visibility.PLAYERS" class="players">
-      <label v-for="p in players.filter((p) => p.id !== item.owner)" :key="p.id">
+      <label class="check" v-for="p in players.filter((p) => p.id !== item.owner)" :key="p.id">
         <input type="checkbox" :checked="item.players.includes(p.id)" @change="togglePlayer(p.id)" />
         {{ p.name }}
       </label>
     </div>
-    <button class="danger" @click="remove">{{ t("journal.delete") }}</button>
+    </section>
+    <section class="settings-card">
+      <button class="btn danger" @click="remove">{{ t("journal.delete") }}</button>
+    </section>
   </div>
 </template>

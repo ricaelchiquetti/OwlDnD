@@ -18,9 +18,12 @@ const removeClass = (index) => set("extraClasses", props.sheet.extraClasses.filt
 </script>
 
 <template>
-  <div class="char-options">
-    <section>
-      <h3>{{ t("settings.multiclass") }} <small>{{ t("settings.totalLevel") }}: {{ totalLevel }}</small></h3>
+  <div class="char-options settings">
+    <section class="settings-card">
+      <header><h3>{{ t("settings.multiclass") }}</h3><span class="badge ok">{{ t("settings.totalLevel") }}: {{ totalLevel }}</span></header>
+      <div v-if="sheet.extraClasses.length" class="class-row class-head" aria-hidden="true">
+        <span>{{ t("sheet.class") }}</span><span>{{ t("sheet.level") }}</span><span>{{ t("sheet.dieType") }}</span><span>{{ t("settings.caster") }}</span><span class="spacer"></span>
+      </div>
       <div v-for="(extra, index) in sheet.extraClasses" :key="index" class="class-row">
         <input :aria-label="t('sheet.class')" :placeholder="t('sheet.class')" :value="extra.name" @change="set(`extraClasses.${index}.name`, $event.target.value)" />
         <input type="number" min="1" max="20" :aria-label="t('sheet.level')" :value="extra.level" @change="set(`extraClasses.${index}.level`, toNumber($event))" />
@@ -32,11 +35,11 @@ const removeClass = (index) => set("extraClasses", props.sheet.extraClasses.filt
         </select>
         <button type="button" class="danger" :aria-label="t('settings.removeClass')" @click="removeClass(index)">×</button>
       </div>
-      <button type="button" @click="addClass">{{ t("settings.addClass") }}</button>
+      <button type="button" class="btn" @click="addClass">{{ t("settings.addClass") }}</button>
     </section>
 
-    <section>
-      <h3>{{ t("settings.expertise") }}</h3>
+    <section class="settings-card">
+      <header><h3>{{ t("settings.expertise") }}</h3></header>
       <div class="skill-grid">
         <label v-for="s in skills" :key="s" class="check">
           <input type="checkbox" :checked="sheet.expertise[s]" @change="set(`expertise.${s}`, $event.target.checked)" />{{ t(`skill.${s}`) }}
@@ -44,27 +47,27 @@ const removeClass = (index) => set("extraClasses", props.sheet.extraClasses.filt
       </div>
     </section>
 
-    <section>
+    <section class="settings-card">
       <label class="check">
         <input type="checkbox" :checked="sheet.jackOfAllTrades" @change="set('jackOfAllTrades', $event.target.checked)" />{{ t("settings.jackOfAllTrades") }}
       </label>
     </section>
 
-    <section class="die-caster">
-      <label>{{ t("settings.mainClassDie") }}
+    <section class="settings-card die-caster">
+      <label class="field">{{ t("settings.mainClassDie") }}
         <select :value="sheet.hitDice.die" @change="set('hitDice.die', $event.target.value)">
           <option v-for="die in HIT_DICE" :key="die" :value="die">{{ die }}</option>
         </select>
       </label>
-      <label>{{ t("settings.caster") }} ({{ t("settings.mainClass") }})
+      <label class="field">{{ t("settings.caster") }} ({{ t("settings.mainClass") }})
         <select :value="sheet.spellcasting.type" @change="set('spellcasting.type', $event.target.value)">
           <option v-for="type in Object.values(CasterType)" :key="type" :value="type">{{ t(`caster.${type}`) }}</option>
         </select>
       </label>
     </section>
 
-    <section>
-      <label>{{ t("settings.acTracking") }}
+    <section class="settings-card">
+      <label class="field">{{ t("settings.acTracking") }}
         <select :value="sheet.combat.acMode" @change="set('combat.acMode', $event.target.value)">
           <option v-for="mode in Object.values(AcMode)" :key="mode" :value="mode">{{ t(`ac.${mode}`) }}</option>
         </select>
