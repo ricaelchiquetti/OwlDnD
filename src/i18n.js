@@ -81,6 +81,9 @@ export const messages = {
     "attack.dc": "DC", "attack.saveEffect": "Save Effect", "attack.description": "Description",
     "sheet.editItem": "Edit item", "sheet.lockItem": "Lock item", "sheet.featureName": "Name", "sheet.featureSource": "Source", "sheet.featureDescription": "Description", "sheet.filter": "Filter...",
     "spells.read": "Show description", "codex.addTo": "Add to sheet", "codex.add": "Add", "codex.added": "Added to the sheet.", "codex.alreadyThere": "This spell is already on the sheet.", "codex.noCharacters": "No character you can edit.", "codex.url": "5etools data URL", "codex.urlHint": "Address of the data folder (ends in data/), not the website. Example: https://cdn.jsdelivr.net/gh/5etools-mirror-3/5etools-src@main/data/", "codex.loadSources": "Load sources", "codex.sources": "Sources", "codex.import": "Import", "codex.loading": "Loading...", "codex.imported": "spells imported", "codex.error": "Could not load", "codex.search": "Search spells", "codex.allLevels": "All levels", "codex.empty": "No spells imported yet.", "codex.limit": "Showing the first results; refine the search.",
+    "codex.tabSpells": "Spells", "codex.tabBestiary": "Bestiary", "codex.imgUrl": "5etools images URL", "codex.imgUrlHint": "Address of the images repository (5etools-img), used for tokens and art.",
+    "codex.monstersImported": "monsters imported", "codex.searchMonsters": "Search monsters", "codex.cr": "CR", "codex.size": "Size", "codex.type": "Type", "codex.allCr": "All CR", "codex.allTypes": "All types", "codex.allSizes": "All sizes", "codex.allSources": "All sources",
+    "codex.emptyBestiary": "No monsters imported yet.", "codex.createNpc": "Create NPC", "codex.npcCreated": "NPC created in the Journal.", "codex.ac": "AC", "codex.hp": "HP", "codex.speed": "Speed",
   },
   "pt-BR": {
     "settings.mainClass": "classe principal",
@@ -162,6 +165,9 @@ export const messages = {
     "attack.dc": "CD", "attack.saveEffect": "Efeito do Teste", "attack.description": "Descrição",
     "sheet.editItem": "Editar item", "sheet.lockItem": "Travar item", "sheet.featureName": "Nome", "sheet.featureSource": "Origem", "sheet.featureDescription": "Descrição", "sheet.filter": "Filtrar...",
     "spells.read": "Mostrar descrição", "codex.addTo": "Adicionar à ficha", "codex.add": "Adicionar", "codex.added": "Adicionada à ficha.", "codex.alreadyThere": "Esta magia já está na ficha.", "codex.noCharacters": "Nenhum personagem que você possa editar.", "codex.url": "URL dos dados do 5etools", "codex.urlHint": "Endereço da pasta de dados (termina em data/), não do site. Exemplo: https://cdn.jsdelivr.net/gh/5etools-mirror-3/5etools-src@main/data/", "codex.loadSources": "Carregar fontes", "codex.sources": "Fontes", "codex.import": "Importar", "codex.loading": "Carregando...", "codex.imported": "magias importadas", "codex.error": "Não foi possível carregar", "codex.search": "Buscar magias", "codex.allLevels": "Todos os níveis", "codex.empty": "Nenhuma magia importada ainda.", "codex.limit": "Mostrando os primeiros resultados; refine a busca.",
+    "codex.tabSpells": "Magias", "codex.tabBestiary": "Bestiário", "codex.imgUrl": "URL das imagens do 5etools", "codex.imgUrlHint": "Endereço do repositório de imagens (5etools-img), usado para tokens e arte.",
+    "codex.monstersImported": "monstros importados", "codex.searchMonsters": "Buscar monstros", "codex.cr": "ND", "codex.size": "Tamanho", "codex.type": "Tipo", "codex.allCr": "Todos os ND", "codex.allTypes": "Todos os tipos", "codex.allSizes": "Todos os tamanhos", "codex.allSources": "Todas as fontes",
+    "codex.emptyBestiary": "Nenhum monstro importado ainda.", "codex.createNpc": "Criar NPC", "codex.npcCreated": "NPC criado no Diário.", "codex.ac": "CA", "codex.hp": "PV", "codex.speed": "Deslocamento",
   },
 };
 

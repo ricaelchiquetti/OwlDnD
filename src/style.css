@@ -168,3 +168,8 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .diagnostics .sheet > button { padding: 8px; cursor: pointer; }
 .hint { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
 .spell-detail button { padding: 8px; cursor: pointer; }
+.subtabs { display: flex; gap: 4px; margin: 8px 0; }
+.subtabs button { flex: 1; padding: 6px; border: 1px solid #8884; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.subtabs button.active { border-color: #7c5cff; color: #7c5cff; }
+.monster-head { display: flex; align-items: center; gap: 8px; }
+.monster-art { max-width: 100%; max-height: 220px; object-fit: contain; display: block; margin: 0 auto 8px; }

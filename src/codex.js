@@ -24,7 +24,7 @@ const TAG = /\{@(\w+)(?: ([^{}]*))?\}/g;
 
 // {@spell fireball|phb} -> "fireball": a tag keeps only its first field (scaling tags show their increment).
 // Innermost tags go first, so nested ones ({@note ... {@filter ...}}) resolve from the inside out.
-function stripTags(text) {
+export function stripTags(text) {
   let previous;
   let result = text;
   do {
@@ -45,7 +45,7 @@ function flatten(node) {
   if (node?.entry) return `${node.name ? `${node.name}. ` : ""}${flatten(node.entry)}`;
   return "";
 }
-const flattenAll = (nodes = []) => nodes.map(flatten).filter(Boolean).join("\n");
+export const flattenAll = (nodes = []) => nodes.map(flatten).filter(Boolean).join("\n");
 
 const castingTime = ({ number, unit, condition }, T) => {
   const base = quantity(number, T.units[unit] ?? [unit, unit]);
@@ -125,7 +125,7 @@ export function convertSpell(raw, terms) {
   return { level: raw.level, spell };
 }
 
-function normalizeBase(baseUrl) {
+export function normalizeBase(baseUrl) {
   let url;
   try {
     url = new URL(baseUrl);
@@ -136,7 +136,7 @@ function normalizeBase(baseUrl) {
   return url.href.endsWith("/") ? url.href : `${url.href}/`;
 }
 
-async function getJson(url, fetcher) {
+export async function getJson(url, fetcher) {
   const response = await fetcher(url);
   if (!response.ok) throw new Error(`Download failed: ${url}`);
   return response.json();
@@ -174,7 +174,7 @@ export function loadSpells(storage = localStorage) {
 // ponytail: localStorage (~5 MB); move to IndexedDB if the imported books outgrow it
 export const saveSpells = (list, storage = localStorage) => storage.setItem(STORAGE_KEY, JSON.stringify(list));
 
-const fold = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+export const fold = (text) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 export const filterSpells = (list, query, level) => {
   const needle = fold(query.trim());
