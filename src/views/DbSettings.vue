@@ -61,27 +61,29 @@ async function save() {
 </script>
 
 <template>
-  <section class="db-settings">
-    <h3>{{ t("db.title") }}</h3>
+  <section class="settings-card">
+    <header>
+      <h3>{{ t("db.title") }}</h3>
+      <span class="badge" :class="dbState.mode === 'database' ? 'ok' : 'warn'">{{ dbState.mode === "database" ? t("db.badgeDatabase") : t("db.badgeRoom") }}</span>
+    </header>
     <p class="muted">{{ dbState.mode === "database" ? t("db.usingDatabase") : t("db.usingRoom") }}</p>
     <template v-if="isGm">
-      <div>
-        {{ t("db.url") }}
+      <label class="field">
+        <span>{{ t("db.url") }}</span>
         <input v-model="url" type="url" spellcheck="false" placeholder="https://xxxx.supabase.co" />
-      </div>
-      <div>
-        {{ t("db.key") }}
+      </label>
+      <label class="field">
+        <span>{{ t("db.key") }}</span>
         <input v-model="anonKey" :type="showKey ? 'text' : 'password'" spellcheck="false" autocomplete="off" />
-      </div>
+      </label>
       <label class="check"><input v-model="showKey" type="checkbox" /> {{ t("db.showKey") }}</label>
       <p class="muted hint">{{ t("db.keyHint") }}</p>
-      <div class="grid-2">
-        <button type="button" :disabled="busy || !connected" @click="testConnection">{{ t("db.test") }}</button>
-        <button type="button" :disabled="!canSave" @click="save">{{ t("db.save") }}</button>
+      <div class="button-row">
+        <button type="button" class="btn" :disabled="busy || !connected" @click="testConnection">{{ t("db.test") }}</button>
+        <button type="button" class="btn primary" :disabled="!canSave" @click="save">{{ t("db.save") }}</button>
       </div>
-      <p v-if="message" :class="message.ok ? 'muted' : 'danger'">{{ message.text }}</p>
+      <p v-if="message" class="status" :class="message.ok ? 'ok' : 'error'">{{ message.text }}</p>
     </template>
     <p v-else class="muted">{{ t("db.playerHint") }}</p>
   </section>
-  <br>
 </template>

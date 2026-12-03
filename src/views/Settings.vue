@@ -62,23 +62,26 @@ function verdict(result) {
 </script>
 
 <template>
-  <DbSettings />
-  <label>
-    {{ t("settings.language") }}
-    <select :value="locale" @change="setLocale($event.target.value)">
-      <option v-for="(name, code) in LOCALES" :key="code" :value="code">{{ name }}</option>
-    </select>
-  </label>
-  <br>
-  <br>
-  <label>
-    {{ t("settings.theme") }}
-    <select :value="theme" @change="setTheme($event.target.value)">
-      <option v-for="mode in Object.values(Theme)" :key="mode" :value="mode">{{ t(`theme.${mode}`) }}</option>
-    </select>
-  </label>
+ <div class="settings">
+  <section class="settings-card">
+    <header><h3>{{ t("settings.appearance") }}</h3></header>
+    <div class="setting-row">
+      <span>{{ t("settings.language") }}</span>
+      <div class="segmented" role="group" :aria-label="t('settings.language')">
+        <button v-for="(name, code) in LOCALES" :key="code" type="button" :class="{ active: locale === code }" @click="setLocale(code)">{{ name }}</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span>{{ t("settings.theme") }}</span>
+      <div class="segmented" role="group" :aria-label="t('settings.theme')">
+        <button v-for="mode in Object.values(Theme)" :key="mode" type="button" :class="{ active: theme === mode }" @click="setTheme(mode)">{{ t(`theme.${mode}`) }}</button>
+      </div>
+    </div>
+  </section>
 
-  <details class="diagnostics">
+  <DbSettings />
+
+  <details class="diagnostics settings-card">
     <summary>{{ t("probe.title") }}</summary>
     <p class="muted">{{ t("probe.hint") }}</p>
     <button type="button" :disabled="!canRun" @click="runProbe">{{ running ? t("probe.running") : t("probe.run") }}</button>
@@ -125,4 +128,5 @@ function verdict(result) {
       </tbody>
     </table>
   </details>
+ </div>
 </template>
