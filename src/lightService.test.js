@@ -40,7 +40,7 @@ describe("explored (CA-X4)", () => {
     env.explored = { enabled: true, points: POINTS };
     await service.sync();
     expect(env.local).toHaveLength(1);
-    expect(env.local[0]).toMatchObject({ type: "LIGHT", lightType: "AUXILIARY" });
+    expect(env.local[0]).toMatchObject({ type: "LIGHT", lightType: "PRIMARY" });
   });
   it("removes them when switched off or reset", async () => {
     const { env, service } = setup();

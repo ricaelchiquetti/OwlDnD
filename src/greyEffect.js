@@ -29,3 +29,8 @@ export function greyUniforms({ width, height, holes }) {
   const empty = Array.from({ length: MAX_HOLES - filled.length }, () => ({ x: 0, y: 0, z: 0 }));
   return [{ name: "size", value: { x: width, y: height } }, ...[...filled, ...empty].map((value, i) => ({ name: `hole${i}`, value }))];
 }
+
+// What changes on an existing disc. Only fields an Effect item has: the host refuses an update that carries anything else (`holes`).
+export const greyChanges = (descriptor) => ({
+  position: descriptor.position, attachedTo: descriptor.attachedTo, width: descriptor.width, height: descriptor.height, uniforms: greyUniforms(descriptor),
+});

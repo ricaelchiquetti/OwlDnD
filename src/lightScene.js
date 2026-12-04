@@ -3,7 +3,7 @@ import { absoluteAssetUrl } from "./assetUrl.js";
 import { createLightService } from "./lightService.js";
 import { JOURNAL_KEY } from "./journal.js";
 import { VISION_KEY, visionDescriptors, greyEffects, lightSources } from "./vision.js";
-import { GREY_DISC_SKSL, GREY_BLEND_MODE, greyUniforms } from "./greyEffect.js";
+import { GREY_DISC_SKSL, GREY_BLEND_MODE, greyUniforms, greyChanges } from "./greyEffect.js";
 import { EXPLORED_KEY, isExplorer, rememberVisits } from "./explored.js";
 import { LIGHT_KEY, LOCAL_KEY, DOOR_HANDLE_KEY, Kind, LIGHT_PRESETS, readMarker, toggleDoor, styleFor, pressedDoorIds } from "./light.js";
 
@@ -49,11 +49,7 @@ function buildNative(descriptor) {
 // Only the fields that can change: the id and the type stay as they were created.
 function applyDescriptor(draft, descriptor) {
   const { id: _id, type, ...fields } = descriptor;
-  if (type === "EFFECT") {
-    Object.assign(draft, fields);
-    draft.uniforms = greyUniforms(fields);
-    return;
-  }
+  if (type === "EFFECT") return Object.assign(draft, greyChanges(fields));
   if (type !== "HANDLE") return Object.assign(draft, fields);
   draft.position = fields.position;
   draft.image.url = handleUrl(fields.open);

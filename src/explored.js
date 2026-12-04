@@ -29,6 +29,6 @@ export function rememberVisits(points, visits, grid) {
 
 export const exploredDescriptors = (points, grid) =>
   points.map(({ x, y, r }) => ({
-    id: localId(`${x},${y},${r}`, "explored"), type: "LIGHT", lightType: "AUXILIARY", position: { x, y },
+    id: localId(`${x},${y},${r}`, "explored"), type: "LIGHT", lightType: "PRIMARY", position: { x, y },
     sourceRadius: grid.dpi * SOFT_SHADOW_CELLS, attenuationRadius: feetToScene(r, grid), falloff: FALLOFF,
   }));

@@ -42,7 +42,7 @@ describe("exploredDescriptors (CA-X4)", () => {
   const points = [{ x: 100, y: 200, r: 40 }];
   it("makes an auxiliary light per point, sized in scene pixels, with a stable id", () => {
     const [light] = exploredDescriptors(points, GRID);
-    expect(light).toMatchObject({ type: "LIGHT", lightType: "AUXILIARY", position: { x: 100, y: 200 }, attenuationRadius: 800 });
+    expect(light).toMatchObject({ type: "LIGHT", lightType: "PRIMARY", position: { x: 100, y: 200 }, attenuationRadius: 800 });
     expect(exploredDescriptors(points, GRID)[0].id).toBe(light.id);
     expect(light.attachedTo).toBeUndefined();
   });

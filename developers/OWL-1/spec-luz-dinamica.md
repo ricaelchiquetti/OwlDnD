@@ -65,7 +65,7 @@ O SDK 3.1.0 não tem configuração de persistência: `OBR.scene.fog` só tem `c
 - **CA-X1** Explorador = item da camada CHARACTER com marcador de luz nosso e **sem** `owldnd/hp` (monstros/NPCs da app não contam).
 - **CA-X2** Com "Explored" ligado, o cliente do mestre grava a posição e o raio (`dim`, em ft) de cada explorador parado há ~0,5 s em `scene metadata["owldnd/explored"] = { enabled, points: [{x,y,r}] }`.
 - **CA-X3** Ponto novo só entra se nenhum ponto existente de raio igual ou maior estiver a menos de meio raio dele. Limite de 300 pontos; passando disso não grava e avisa o mestre.
-- **CA-X4** Todo cliente cria uma luz local `AUXILIARY` por ponto (id estável pela posição), pelo mesmo `diffLocalItems`; paredes bloqueiam essas luzes. Desligado ou sem pontos: nenhuma luz.
+- **CA-X4** Todo cliente cria uma luz local `PRIMARY` (ver correção abaixo) por ponto (id estável pela posição), pelo mesmo `diffLocalItems`; paredes bloqueiam essas luzes. Desligado ou sem pontos: nenhuma luz.
 - **CA-X5** Ações do mestre na ferramenta Light: **Explored on/off** (padrão desligado) e **Reset explored** (apaga os pontos para todos).
 - Limites aceitos: não é preto e branco real; tokens em área lembrada continuam visíveis ao vivo; só grava com o cliente do mestre aberto. Fora de escopo: dessaturar com EFFECT, esconder tokens, memória por jogador.
 
@@ -99,3 +99,4 @@ O SDK 3.1.0 não tem configuração de persistência: `OBR.scene.fog` só tem `c
 - **CA-C2** `greyEffects` recebe as luzes e acrescenta ao disco até **8 buracos** `{ x, y, radius }` (relativos ao canto do disco, em px de cena; `radius` = alcance `dim`), só das luzes que tocam o disco, as mais próximas primeiro. Dentro de metade do raio o buraco é pleno (cor); até o raio, some em degradê (`HOLE_INNER_SHARE` = 0,5, que é a proporção de todos os presets).
 - **CA-C3** O shader recebe os buracos como uniformes `hole0..hole7` (x, y, raio; raio 0 = sem buraco) e reduz o cinza onde há buraco. A lista de buracos faz parte da comparação do `diffLocalItems`, então o disco se atualiza quando uma luz se move.
 - Limites aceitos: o buraco ignora paredes (luz atrás de parede continua pintando o buraco, mas ali o fog já esconde); mais de 8 luzes no alcance: valem as 8 mais próximas; a luz de visão dos jogadores não faz buraco.
+**Correção (CA-X4):** as luzes do explorado são `PRIMARY`, não `AUXILIARY`. O teste das três luzes foi visto só pelo mestre, que vê o mapa inteiro mesmo sob o fog; o jogador não via as `AUXILIARY`. Com `PRIMARY` o jogador vê a área lembrada (e, como já avisado, o que estiver nela ao vivo).
