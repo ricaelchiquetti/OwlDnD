@@ -1,16 +1,14 @@
 # Refactor: extrair `sheetsService` do `store.js`
 
-> **Status:** aguardando aprovação. Refactor sem mudança de comportamento (spec leve).
+> **Status:** implementado (`src/sheetsService.js`, `sheetsService.test.js`; `store.db.test.js` inalterado). Refactor sem mudança de comportamento (spec leve).
 
 ## Objetivo
 `store.js` mistura itens, chat, fichas, banco, fila de salvamento e revisões, com estado mutável de módulo (`db`, `queue`, `seenRevs`, `pending`...). Extrair a persistência das fichas para um service com dependências injetadas, deixando o `store.js` só com os `ref`s do Vue e a ligação com o Owlbear.
 
 ## Contratos
-`src/sheetsService.js` exporta `createSheetsService({ obr, createDb, getUser, onSheets, onDbState, notify })`:
-- `obr`: `{ roomId, setRoomMetadata(patch) }` (adaptador fino sobre `OBR.room`).
-- `createDb(config)`: factory do cliente de banco (hoje `createSheetsDb` com `roomId`).
-- `getUser()`, `onSheets(fn)`, `onDbState(state)`, `notify(message, level)`: saídas/entradas que hoje são `ref`s e `OBR.notification`.
-- Devolve `{ applyMetadata(metadata), save(id, sheet, { connected }), remove(id), retry() }`, com a fila (`enqueue`), `pending`, `seenRevs` e `db` **dentro** do closure (um estado por instância, sem estado de módulo).
+`src/sheetsService.js` exporta `createSheetsService({ getRoomId, setRoomMetadata, createDb, getUser, getSheets, setSheets, setDbState, notify })` (contrato final, ver implementação):
+- `createDb(config)`: factory do cliente de banco (hoje `createSheetsDb`); `notify(code)` recebe o código de `describeDbError`.
+- Devolve `{ onMetadata(metadata), save(id, sheet), remove(id), retry() }`; a fila, `pending`, `seenRevs` e `db` ficam **dentro** do closure (um estado por instância, sem estado de módulo).
 
 `store.js` mantém **exatamente** as exportações atuais: `items, messages, sceneReady, sheets, user, players, connected, dbState, saveItems, saveSheet, deleteItem, retryDb, sendChat, sendSheetRoll, sendFeature, init`. Nenhum consumidor muda.
 
@@ -28,4 +26,4 @@ Chat, itens (`saveItems`), `hpOverlay`, `idbList`; novas funcionalidades; trocar
 
 ## Riscos
 - Ordem das operações em `applyMetadata`/`reloadSheets` (migração do mestre, `seenRevs` zerado ao trocar de config): coberta pelo CA1.
-- Hoje `reloadSheets` lê `sheets.value` na falha (`{...legacy, ...sheets.value}`): o service precisa de um `getSheets()` além de `onSheets`. Ajuste previsto no contrato ao implementar.
+- `reloadSheets` lê as fichas atuais na falha: resolvido com `getSheets()`.

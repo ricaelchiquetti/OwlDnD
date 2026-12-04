@@ -5,14 +5,13 @@ import { items, sheets, user, connected, saveSheet, saveItems } from "../store.j
 import { canAddToScene } from "../tokenPlan.js";
 import { addItemToScene } from "../addToScene.js";
 import { Kind, isVisible, canChangeVisibility } from "../journal.js";
-import { normalizeSheet, setPath } from "../sheet.js";
-import { normalizeNpc, setNpcPath, npcModifier } from "../npc.js";
+import { normalizeSheet } from "../sheet.js";
+import { normalizeNpc } from "../npc.js";
 import OBR from "@owlbear-rodeo/sdk";
 import { initiativeTokens, setInitiative } from "../initiativeStore.js";
 import { sendSheetRoll, sendFeature } from "../store.js";
-import { summarizeSheetMessage } from "../chat.js";
+import { createSheetActions } from "../sheetActions.js";
 import { openTrackerForEveryone } from "../itemModal.js";
-import { initiative } from "../sheet.js";
 import { itemId, tokenId, closeFrame, startMove, startResize, minimized, toggleMinimize } from "../popoverFrame.js";
 import SheetTab from "./SheetTab.vue";
 import NpcSheet from "./NpcSheet.vue";
@@ -51,52 +50,22 @@ const tabLabel = (tab) => t(TAB_LABELS[tab]);
 // items are set before user in store.init, so "missing" is only trusted once the user is known
 watch([item, user], ([i, u]) => u.id && (!i || !isVisible(i, u)) && closeFrame());
 
-// Rolls into the chat and gives the roller a toast too, so the result is visible even when the chat is closed.
-async function announce(spec) {
-  const result = await sendSheetRoll({ ...spec, character: item.value.title });
-  if (result.error) {
-    OBR.notification.show(t(`chat.${result.error}`), "ERROR");
-    return null;
-  }
-  OBR.notification.show(summarizeSheetMessage(result.message));
-  return result.message;
-}
-
-const failed = (error) => OBR.notification.show(`${t("initiative.failed")}: ${error.message}`, "ERROR");
-
-async function rollFromSheet(spec) {
-  try {
-    await announce(spec);
-  } catch (error) {
-    failed(error);
-  }
-}
-
-async function printFeature(feature) {
-  try {
-    const result = await sendFeature({ ...feature, character: item.value.title });
-    OBR.notification.show(result.error ? t(`chat.${result.error}`) : t("chat.featureSent"), result.error ? "WARNING" : "DEFAULT");
-  } catch (error) {
-    failed(error);
-  }
-}
-
-// One d20 serves both: it is the chat card and the value that goes into the initiative order.
-async function rollInitiative(mode) {
-  try {
-    const tokens = await initiativeTokens(itemId, tokenId);
-    if (!tokens.length) return OBR.notification.show(t("initiative.noToken"), "WARNING");
-    const bonus = isNpc.value ? npcModifier(sheet.value.abilities.dex) : initiative(sheet.value);
-    const message = await announce({ label: t("sheet.initiative"), modifier: bonus, mode });
-    if (!message) return;
-    await setInitiative(tokens, message.check.total, bonus);
-    await openTrackerForEveryone();
-  } catch (error) {
-    failed(error);
-  }
-}
-const updateSheet = (path, value) => editable.value && saveSheet(itemId, (isNpc.value ? setNpcPath : setPath)(sheet.value, path, value));
-const rename = (title) => title.trim() && saveItems(items.value.map((i) => (i.id === itemId ? { ...i, title: title.trim() } : i)));
+const { rollFromSheet, printFeature, rollInitiative, updateSheet, rename } = createSheetActions({
+  itemId,
+  tokenId,
+  getItem: () => item.value,
+  getSheet: () => sheet.value,
+  canEdit: () => editable.value,
+  getItems: () => items.value,
+  sendSheetRoll,
+  sendFeature,
+  saveSheet,
+  saveItems,
+  initiativeTokens,
+  setInitiative,
+  openTracker: openTrackerForEveryone,
+  notify: (text, level) => OBR.notification.show(text, level),
+});
 </script>
 
 <template>
