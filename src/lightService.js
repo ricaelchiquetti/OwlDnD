@@ -1,7 +1,8 @@
 import { deriveLocalItems, diffLocalItems } from "./light.js";
+import { exploredDescriptors } from "./explored.js";
 
 // Keeps this client's native LIGHT/WALL items equal to what the shared markers describe. The SDK sits behind the injected functions.
-export function createLightService({ readShared, readLocal, getGrid, canEdit, local, warn }) {
+export function createLightService({ readShared, readLocal, readExplored = async () => null, getGrid, canEdit, local, warn }) {
   let queue = Promise.resolve();
   let reported = "";
 
@@ -14,8 +15,10 @@ export function createLightService({ readShared, readLocal, getGrid, canEdit, lo
   }
 
   async function run() {
-    const [shared, current, grid, doorHandles] = await Promise.all([readShared(), readLocal(), getGrid(), canEdit()]);
-    const { items, invalid } = deriveLocalItems(shared, grid, { doorHandles });
+    const [shared, current, grid, doorHandles, explored] = await Promise.all([readShared(), readLocal(), getGrid(), canEdit(), readExplored()]);
+    const derived = deriveLocalItems(shared, grid, { doorHandles });
+    const { invalid } = derived;
+    const items = [...derived.items, ...(explored?.enabled ? exploredDescriptors(explored.points, grid) : [])];
     reportInvalid(invalid);
     const { add, update, remove } = diffLocalItems(current, items);
     if (remove.length) await local.remove(remove);

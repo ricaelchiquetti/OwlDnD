@@ -3,7 +3,7 @@ import { Kind, LIGHT_KEY, LIGHT_PRESETS, styleFor, readMarker, linePoints } from
 import { rectangleDrag } from "./dragRect.js";
 import { CAMPFIRE_NAME, isBrokenCampfire, cellCenter, planErase, rectangleSegments, circleSegments, snapPoint, snapToEnds, joinWall, nearestSegment, carveSegment, isLongEnough, segmentsOfKind, MIN_SEGMENT_CELLS, MIN_STUB_CELLS, PICK_TOLERANCE_CELLS, END_SNAP_CELLS } from "./wallTool.js";
 import { assetUrl, absoluteAssetUrl } from "./assetUrl.js";
-import { toggleDoors } from "./lightScene.js";
+import { toggleDoors, toggleExplored, resetExplored } from "./lightScene.js";
 
 const TOOL_ID = "owldnd/light-tool";
 const JOIN_TOLERANCE_CELLS = 0.05; // ends this close count as touching
@@ -222,6 +222,9 @@ export async function registerWallTool() {
     icons: [{ icon: toolIcon("wall"), label: "Light and walls", filter: { roles: ["GM"] } }],
     defaultMode: "owldnd/mode-line",
   });
+  const actionFilter = { activeTools: [TOOL_ID] };
+  await OBR.tool.createAction({ id: "owldnd/explored-toggle", icons: [{ icon: toolIcon("explored"), label: "Explored on/off", filter: actionFilter }], onClick: () => toggleExplored() });
+  await OBR.tool.createAction({ id: "owldnd/explored-reset", icons: [{ icon: toolIcon("explored-reset"), label: "Reset explored", filter: actionFilter }], onClick: () => resetExplored() });
   const repair = () => repairCampfires().catch((error) => console.error("[owldnd] campfire repair failed", error));
   if (await OBR.scene.isReady()) repair();
   OBR.scene.onReadyChange((ready) => ready && repair());

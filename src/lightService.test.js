@@ -19,6 +19,7 @@ function setup({ shared = [], canEdit = false } = {}) {
       return env.shared;
     },
     readLocal: async () => env.local,
+    readExplored: async () => env.explored ?? null,
     getGrid: async () => GRID,
     canEdit: async () => canEdit,
     local: {
@@ -30,6 +31,35 @@ function setup({ shared = [], canEdit = false } = {}) {
   });
   return { env, service };
 }
+
+describe("explored (CA-X4)", () => {
+  const POINTS = [{ x: 100, y: 200, r: 40 }];
+  it("creates a light per remembered point while enabled", async () => {
+    const { env, service } = setup();
+    env.explored = { enabled: true, points: POINTS };
+    await service.sync();
+    expect(env.local).toHaveLength(1);
+    expect(env.local[0]).toMatchObject({ type: "LIGHT", lightType: "AUXILIARY" });
+  });
+  it("removes them when switched off or reset", async () => {
+    const { env, service } = setup();
+    env.explored = { enabled: true, points: POINTS };
+    await service.sync();
+    env.explored = { enabled: false, points: POINTS };
+    await service.sync();
+    expect(env.local).toEqual([]);
+    env.explored = { enabled: true, points: POINTS };
+    await service.sync();
+    env.explored = { enabled: true, points: [] };
+    await service.sync();
+    expect(env.local).toEqual([]);
+  });
+  it("makes nothing when the scene has no memory", async () => {
+    const { env, service } = setup();
+    await service.sync();
+    expect(env.local).toEqual([]);
+  });
+});
 
 describe("sync", () => {
   it("CA1 creates the local items for the shared markers", async () => {

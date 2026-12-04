@@ -1,6 +1,7 @@
 import OBR, { buildImage, buildLight, buildWall } from "@owlbear-rodeo/sdk";
 import { absoluteAssetUrl } from "./assetUrl.js";
 import { createLightService } from "./lightService.js";
+import { EXPLORED_KEY, isExplorer, rememberVisits } from "./explored.js";
 import { LIGHT_KEY, LOCAL_KEY, DOOR_HANDLE_KEY, Kind, LIGHT_PRESETS, readMarker, toggleDoor, styleFor, pressedDoorIds } from "./light.js";
 
 const FALLBACK_FEET_PER_CELL = 5;
@@ -25,10 +26,13 @@ function buildHandle({ id, doorId, open, scale, position }) {
     .id(id).position(position).scale({ x: scale, y: scale }).layer("ATTACHMENT").name("Door").metadata({ [LOCAL_KEY]: true, [DOOR_HANDLE_KEY]: { doorId, open, scale } }).build();
 }
 
+// The remembered-explored lights belong to no item.
+const withAttachment = (builder, { attachedTo }) => (attachedTo ? builder.attachedTo(attachedTo) : builder);
+
 function buildNative(descriptor) {
   if (descriptor.type === "HANDLE") return buildHandle(descriptor);
   const base = descriptor.type === "LIGHT"
-    ? buildLight().position(descriptor.position).attachedTo(descriptor.attachedTo).lightType(descriptor.lightType).sourceRadius(descriptor.sourceRadius).attenuationRadius(descriptor.attenuationRadius).falloff(descriptor.falloff)
+    ? withAttachment(buildLight().position(descriptor.position), descriptor).lightType(descriptor.lightType).sourceRadius(descriptor.sourceRadius).attenuationRadius(descriptor.attenuationRadius).falloff(descriptor.falloff)
     : buildWall().points(descriptor.points).blocking(descriptor.blocking).doubleSided(descriptor.doubleSided);
   return base.id(descriptor.id).metadata({ [LOCAL_KEY]: true }).build();
 }
@@ -51,9 +55,12 @@ const localApi = {
   },
 };
 
+const readExplored = async () => (await OBR.scene.getMetadata())[EXPLORED_KEY] ?? null;
+
 const lightService = createLightService({
   readShared: () => OBR.scene.items.getItems(),
   readLocal: () => OBR.scene.local.getItems((item) => Boolean(item.metadata?.[LOCAL_KEY])),
+  readExplored: readExplored,
   getGrid: readGrid,
   canEdit: isGm,
   local: localApi,
@@ -78,8 +85,51 @@ export function watchLight() {
   const sync = () => lightService.sync();
   OBR.scene.items.onChange(sync);
   OBR.scene.grid.onChange(sync);
+  OBR.scene.onMetadataChange(sync);
+  isGm().then((gm) => gm && watchExplorers());
   OBR.scene.onReadyChange((ready) => ready && sync());
   OBR.scene.isReady().then((ready) => ready && sync());
+}
+
+// ---- explored: the GM's client remembers where the players' tokens have been ----
+
+const SETTLE_MS = 500; // a token still being dragged is not "there" yet
+const notifyOnce = (() => {
+  let shown = false;
+  return (text) => {
+    if (!shown) OBR.notification.show(text, "WARNING");
+    shown = true;
+  };
+})();
+
+async function recordVisits() {
+  const memory = await readExplored();
+  if (!memory?.enabled) return;
+  const [items, grid] = await Promise.all([OBR.scene.items.getItems(isExplorer), readGrid()]);
+  const visits = items.map((item) => ({ ...item.position, r: readMarker(item).dim }));
+  const { points, full } = rememberVisits(memory.points, visits, grid);
+  if (full) notifyOnce("Explored: the memory is full. Use Reset explored in the Light tool.");
+  if (points.length !== memory.points.length) await OBR.scene.setMetadata({ [EXPLORED_KEY]: { ...memory, points } });
+}
+
+function watchExplorers() {
+  let timer = null;
+  OBR.scene.items.onChange(() => {
+    clearTimeout(timer);
+    timer = setTimeout(() => recordVisits().catch((error) => console.error("[explored] record failed", error)), SETTLE_MS);
+  });
+}
+
+export async function toggleExplored() {
+  const memory = (await readExplored()) ?? { enabled: false, points: [] };
+  await OBR.scene.setMetadata({ [EXPLORED_KEY]: { ...memory, enabled: !memory.enabled } });
+  OBR.notification.show(`Explored: ${memory.enabled ? "off" : "on"}`);
+}
+
+export async function resetExplored() {
+  const memory = (await readExplored()) ?? { enabled: false, points: [] };
+  await OBR.scene.setMetadata({ [EXPLORED_KEY]: { ...memory, points: [] } });
+  OBR.notification.show("Explored: memory cleared");
 }
 
 // ---- what the GM does to the shared items ----

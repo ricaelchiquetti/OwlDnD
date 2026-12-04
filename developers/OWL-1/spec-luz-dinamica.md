@@ -56,3 +56,15 @@ Configuração de Darkvision no token (fatia 2), vínculo com ficha/monstro (3),
 
 ## Atualização: andares removidos
 Os andares (1 a 4) e o seletor foram retirados: não funcionavam bem e o mestre preferiu cortar. Marcadores antigos com `floor` continuam válidos (o campo é ignorado). Os critérios de aceite sobre andares (CA5 da fatia 1; CA8 da ferramenta) deixam de valer. Se voltarem, será com spec novo.
+
+## Adendo: fatia 4 (memória do explorado) fora de escopo
+O SDK 3.1.0 não tem configuração de persistência: `OBR.scene.fog` só tem `color`, `strokeWidth` e `filled` (get/set e `onChange`). O app também não mostra opção de persistência nas configurações. Um overlay cinza não funciona (testado: o fog nativo cobre tudo que a extensão desenha; ver memória do projeto). A memória em preto e branco fica **fora de escopo** até o Owlbear expor isso.
+
+## Adendo: "Explorado" com luzes locais (substitui o fora de escopo da fatia 4)
+**Descoberta (teste na sala):** luzes locais soltas (PRIMARY, SECONDARY ou AUXILIARY) revelam o mapa com o visual apagado do "caminho já explorado". Então o explorado vira luzes locais guardadas na cena.
+- **CA-X1** Explorador = item da camada CHARACTER com marcador de luz nosso e **sem** `owldnd/hp` (monstros/NPCs da app não contam).
+- **CA-X2** Com "Explored" ligado, o cliente do mestre grava a posição e o raio (`dim`, em ft) de cada explorador parado há ~0,5 s em `scene metadata["owldnd/explored"] = { enabled, points: [{x,y,r}] }`.
+- **CA-X3** Ponto novo só entra se nenhum ponto existente de raio igual ou maior estiver a menos de meio raio dele. Limite de 300 pontos; passando disso não grava e avisa o mestre.
+- **CA-X4** Todo cliente cria uma luz local `AUXILIARY` por ponto (id estável pela posição), pelo mesmo `diffLocalItems`; paredes bloqueiam essas luzes. Desligado ou sem pontos: nenhuma luz.
+- **CA-X5** Ações do mestre na ferramenta Light: **Explored on/off** (padrão desligado) e **Reset explored** (apaga os pontos para todos).
+- Limites aceitos: não é preto e branco real; tokens em área lembrada continuam visíveis ao vivo; só grava com o cliente do mestre aberto. Fora de escopo: dessaturar com EFFECT, esconder tokens, memória por jogador.
