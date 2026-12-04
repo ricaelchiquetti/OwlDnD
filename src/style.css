@@ -237,3 +237,32 @@ fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 
 /* ficha só de leitura: campos travados, mas os botões de rolagem continuam */
 .sheet.readonly input, .sheet.readonly select, .sheet.readonly textarea { pointer-events: none; }
+
+.light-menu { display: grid; gap: 4px; padding: 6px; }
+.light-menu button { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border: 1px solid #8886; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.light-menu button.active { border-color: #7c5cff; color: #7c5cff; }
+.light-menu button:disabled { opacity: 0.4; cursor: default; }
+
+.color-panel main { display: grid; gap: 10px; align-content: start; padding-top: 12px; }
+.color-panel .card { display: grid; gap: 10px; padding: 10px; border: 1px solid #8884; border-radius: 10px; background: #8881; }
+.color-panel h3 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+.color-panel button { display: inline-flex; justify-content: center; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid #8886; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.color-panel button:hover:not(:disabled) { border-color: #7c5cff; }
+.color-panel button:disabled { opacity: 0.4; cursor: default; }
+.color-panel .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.color-panel .segmented { display: flex; gap: 6px; }
+.color-panel .segmented button { flex: 1; }
+.color-panel button.active { border-color: #7c5cff; background: #7c5cff; color: #fff; }
+.color-panel button.primary { padding: 10px; border: 0; background: #3aa76d; color: #fff; font-weight: 600; }
+.color-panel button.primary:hover:not(:disabled) { background: #2f9560; }
+.color-panel .field { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.color-panel input[type="number"] { width: 56px; -moz-appearance: textfield; appearance: textfield; padding: 5px 6px; border: 1px solid #8886; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: center; }
+.color-panel .stepper { display: flex; align-items: center; gap: 4px; }
+.color-panel input[type="number"]::-webkit-inner-spin-button, .color-panel input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.color-panel .stepper button { width: 28px; height: 28px; padding: 0; }
+.color-panel .message { margin: 0; padding: 8px 10px; border-radius: 8px; background: #7c5cff22; font-size: 12px; }
+.color-panel .message.error { background: #e5484d22; color: #e5484d; }
+.color-panel .loading { display: inline-flex; align-items: center; gap: 8px; }
+.color-panel .spinner { width: 14px; height: 14px; border: 2px solid #8886; border-top-color: #7c5cff; border-radius: 50%; animation: color-spin 0.7s linear infinite; }
+@keyframes color-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .color-panel .spinner { animation-duration: 3s; } }

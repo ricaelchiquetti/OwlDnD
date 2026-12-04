@@ -1,0 +1,58 @@
+# Exploração: luz dinâmica, paredes, portas e visão no escuro
+
+> **Status:** fatia 1 implementada (**andares removidos a pedido do mestre; ficha toda numa só camada**) (`light.js`, `lightService.js`, `lightScene.js`, `LightSettings.vue`), aguardando validação numa sala real. Branch: `feat/fog-dynamic-light`.
+> Fatias: **1** núcleo (paredes, portas, janelas, luz, andares) → **2** visão/Darkvision por token → **3** vínculo com ficha/bestiário → **4** memória do explorado → **5** auto-detecção de paredes. Este spec detalha a **fatia 1**; as demais ganham spec próprio.
+
+## Objetivo
+Dar ao mestre ferramentas melhores de exploração no Owlbear: paredes, janelas, portas que abrem e fecham, fontes de luz e andares, com o fog dinâmico nativo do Owlbear fazendo luz e sombra.
+
+## O que o spike provou (sala real, 2026-12-04)
+- `OBR.scene.items.addItems` **rejeita** `LIGHT` e `WALL` ("does not match any of the allowed types"). `OBR.scene.local.addItems` **aceita** os dois: cada cliente cria os seus.
+- A luz criada localmente funciona; a parede criada localmente funciona; alternar `blocking` de uma parede local abre/fecha a porta (luz passa/não passa).
+- Sem extensão o Owlbear só escurece a tela: não há luz de personagem nativa, e o explorado não é lembrado (fatia 4 é nossa).
+- Ainda **[A DEFINIR]**: comportamento de `AUXILIARY` (fatia 2) e a luz no cliente do jogador (verificado na sincronização, ver CA7).
+
+## Decisão de design: dados compartilhados, itens nativos locais
+Cada cliente (mestre e jogadores) **deriva** os itens `LIGHT`/`WALL` locais a partir de itens compartilhados da cena, e mantém os dois em sincronia (`scene.items.onChange`):
+- **Parede / porta / janela:** item compartilhado do tipo `LINE` com `metadata["owldnd/light"] = { kind: "wall"|"door"|"window", floor: 1..4, open?: boolean }`. O mestre desenha e edita com as ferramentas nativas; o cliente converte em `WALL` local (`points` em coordenadas de cena, `blocking`). Janela = `blocking: false`; porta = `blocking: !open`.
+- **Fonte de luz:** item compartilhado (ícone) com `metadata["owldnd/light"] = { kind: "light", floor, bright, dim }` em pés; o cliente converte em `LIGHT` local `PRIMARY` na posição do item (e `attachedTo` quando for um token).
+- **Andar ativo:** `scene metadata["owldnd/light/floor"] = 1..4`. O cliente só cria itens locais do andar ativo (os de outros andares não existem localmente), sem usar `zIndex` como elevação.
+- **Sem limite de 16 kB da metadata da sala:** os dados vivem nos itens da cena, não na metadata.
+- Itens `LINE` de parede ficam com traço fino/discreto; jogadores os veem como desenho (aceitável para jogar entre amigos, como já assume o restante do projeto).
+
+## Contratos
+Funções puras em `src/light.js` (testáveis):
+- `feetToScene(feet, gridDpi, gridScaleFeet) -> px`.
+- `lightSpec({ bright, dim }, dpi, scale) -> { sourceRadius, attenuationRadius, falloff }`.
+- `wallSpec(lineItem) -> { points, blocking, doubleSided } | null` (null se faltar pontos ou `kind` inválido).
+- `toggleDoor(meta) -> meta` (inverte `open`; só para `kind: "door"`).
+- `onActiveFloor(meta, activeFloor) -> boolean`.
+- `deriveLocalItems(sharedItems, activeFloor, grid) -> { lights, walls }` (função pura: dado o estado compartilhado, devolve o que deve existir localmente).
+- `diffLocalItems(current, desired) -> { add, update, remove }` (ids estáveis derivados do id compartilhado).
+
+Camada com SDK injetado, estilo `sheetsService`: `createLightService({ obr, getGrid })` com `start()` que assiste `items.onChange` e `scene.onMetadataChange` e mantém os itens locais; `stop()`. O mestre ganha ações: `setDoorOpen`, `setActiveFloor`, `tagAsWall/Door/Window/Light`.
+
+## Critérios de aceite (fatia 1)
+1. **CA1** Um item `LINE` marcado como `wall` vira um `WALL` local `blocking: true`; a luz não o atravessa.
+2. **CA2** Um `LINE` `door` aberta (`open: true`) vira `WALL` com `blocking: false` (luz passa); fechada, `blocking: true`. Alternar `open` no item compartilhado atualiza o `WALL` local em todos os clientes, sem recarregar.
+3. **CA3** Um `LINE` `window` vira `WALL` com `blocking: false` e continua desenhado como janela.
+4. **CA4** Um item de luz com `{ bright, dim }` em pés vira `LIGHT` local com raios convertidos para a escala da grade; presets: tocha 20/40, lanterna 30/60, vela 5/10.
+5. **CA5** Há 4 andares; trocar o andar ativo (só o mestre) recria os itens locais só com os daquele andar.
+6. **CA6** Apagar ou mover o item compartilhado remove ou atualiza o item local correspondente; reconectar recria tudo a partir da cena (idempotente, sem duplicar).
+7. **CA7** Os jogadores recebem os mesmos itens locais a partir dos dados da cena; só o mestre altera `metadata["owldnd/light"]` e o andar ativo (a interface não oferece edição aos jogadores).
+8. **CA8** Dados inválidos (andar fora de 1–4, `kind` desconhecido, parede sem 2 pontos, feet negativo ou não numérico) são ignorados com aviso ao mestre; nunca derrubam a sincronização dos demais itens.
+9. **CA9** `deriveLocalItems` e `diffLocalItems` têm testes de unidade (incluindo idempotência e limpeza); suíte, lint e build verdes.
+10. **CA10** O código do spike (`src/spike.js` e a chamada em `background.js`) é removido ao final.
+
+## Fora de escopo (fatia 1)
+Configuração de Darkvision no token (fatia 2), vínculo com ficha/monstro (3), memória do explorado em preto e branco (4), detecção automática de paredes (5), ferramenta própria de desenhar paredes (usamos as ferramentas nativas de linha e marcamos o item), luz colorida/animada, bloqueio de movimento de tokens.
+
+## Riscos
+- O comportamento do `AUXILIARY` e a visão do jogador ainda não foram vistos; a fatia 2 começa com um teste rápido.
+- Cada cliente cria muitos itens locais em cenas grandes: `diffLocalItems` evita recriar tudo a cada mudança, e o `sourceRadius: 0` (caminho rápido do Owlbear) é uma opção de desempenho.
+- Itens compartilhados `LINE` são visíveis e editáveis por jogadores com acesso às ferramentas nativas; confiamos nos jogadores da mesa, como no resto do projeto.
+- O preto e branco (fatia 4) continua dependendo de efeito/blend que o app pode recusar, como os itens `EFFECT` (verificar via `scene.local` antes).
+
+
+## Atualização: andares removidos
+Os andares (1 a 4) e o seletor foram retirados: não funcionavam bem e o mestre preferiu cortar. Marcadores antigos com `floor` continuam válidos (o campo é ignorado). Os critérios de aceite sobre andares (CA5 da fatia 1; CA8 da ferramenta) deixam de valer. Se voltarem, será com spec novo.
