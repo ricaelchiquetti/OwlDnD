@@ -1,6 +1,6 @@
 import { ref } from "vue";
 import OBR from "@owlbear-rodeo/sdk";
-import { popoverId, showSheet, otherSlot, HEADER_HEIGHT } from "./itemModal.js";
+import { popoverId, showSheet, otherSlot, HEADER_HEIGHT, MINIMIZED_WIDTH } from "./itemModal.js";
 
 const MIN_WIDTH = 360;
 const MIN_HEIGHT = 240;
@@ -20,7 +20,10 @@ export const minimized = ref(params.get("m") === "1");
 // box.height always holds the expanded height, so restoring is exact
 export async function toggleMinimize() {
   minimized.value = !minimized.value;
-  await OBR.popover.setHeight(ownId, minimized.value ? HEADER_HEIGHT : box.height);
+  await Promise.all([
+    OBR.popover.setWidth(ownId, minimized.value ? MINIMIZED_WIDTH : box.width),
+    OBR.popover.setHeight(ownId, minimized.value ? HEADER_HEIGHT : box.height),
+  ]);
 }
 
 export const closeFrame = () => OBR.popover.close(ownId);

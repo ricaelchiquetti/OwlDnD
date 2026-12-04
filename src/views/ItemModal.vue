@@ -101,7 +101,7 @@ const rename = (title) => title.trim() && saveItems(items.value.map((i) => (i.id
 
 <template>
   <div v-if="item" class="frame" :class="{ minimized }">
-    <header @pointerdown="startMove">
+    <header @pointerdown="startMove" @dblclick="!$event.target.closest('button') && toggleMinimize()">
       <strong>{{ item.title }}</strong>
       <span>
         <button v-if="hasSheet && canAddToScene(item, user)" type="button" :disabled="!connected" :title="t('scene.add')" :aria-label="t('scene.add')" @pointerdown.stop @click="addItemToScene(item)">＋</button>

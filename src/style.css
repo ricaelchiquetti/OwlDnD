@@ -36,10 +36,15 @@ main { padding: 12px; }
 
 .grip { position: fixed; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 50%, #8889 50%); }
 .frame-page, .frame-page body { background: transparent; }
+/* A dark color-scheme on the root makes the browser paint an opaque canvas behind the iframe; scope it to the frame instead. */
+.frame-page { color-scheme: normal; }
+.frame-page[data-theme="dark"] .frame, .frame-page:not([data-theme="light"]) .frame { color-scheme: dark; }
 :root { --header-height: 36px; --minimized-header-alpha: 60%; }
 .frame { display: flex; flex-direction: column; height: 100vh; background: var(--paper); color: var(--text); border: 1px solid #8886; box-sizing: border-box; }
 .frame > header { display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; height: var(--header-height); padding: 0 10px; background: #8883; cursor: move; user-select: none; touch-action: none; }
 .frame.minimized { background: transparent; border: 0; }
+.frame > header strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frame > header > span { display: flex; flex-shrink: 0; }
 .frame.minimized > header { background: color-mix(in srgb, var(--paper) var(--minimized-header-alpha), transparent); border: 1px solid #8886; }
 .sheet-tabs { display: flex; border-bottom: 1px solid #8884; }
 .sheet-tabs button { flex: 1; padding: 8px; border: 0; border-bottom: 2px solid transparent; background: none; color: inherit; cursor: pointer; }

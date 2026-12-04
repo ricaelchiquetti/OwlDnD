@@ -4,18 +4,20 @@ import { assetUrl } from "./assetUrl.js";
 const DEFAULT_BOX = { left: 60, top: 60, width: 960, height: 700 };
 const OTHER_SLOT = { a: "b", b: "a" };
 export const HEADER_HEIGHT = 36;
+export const MINIMIZED_WIDTH = 260;
 
 export const popoverId = (itemId, slot) => `owldnd/item/${itemId}/${slot}`;
 
 // Moving = open the same sheet in the other slot at the new spot, then close the old one (the API can't move a popover).
 export function showSheet(itemId, slot, box, minimized = false, tokenId = null) {
   const height = minimized ? HEADER_HEIGHT : box.height;
+  const width = minimized ? MINIMIZED_WIDTH : box.width;
   const query = new URLSearchParams({ id: itemId, slot, l: box.left, t: box.top, w: box.width, h: box.height, m: minimized ? 1 : 0 });
   if (tokenId) query.set("token", tokenId);
   return OBR.popover.open({
     id: popoverId(itemId, slot),
     url: assetUrl(`modal.html?${query}`),
-    width: box.width,
+    width,
     height,
     hidePaper: true,
     anchorReference: "POSITION",
