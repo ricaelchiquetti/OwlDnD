@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { t } from "../i18n.js";
+import Icon from "./Icon.vue";
 import EditableList from "./EditableList.vue";
 
 defineProps({ items: Array, editable: Boolean, headers: Array, cols: String, centerSecond: Boolean });
@@ -25,7 +26,7 @@ const remove = (index) => {
         <div>
           <div class="compact-row">
             <slot name="row" :item="item" :index="index" />
-            <button v-if="editable" type="button" class="gear" :aria-expanded="openIndex === index" :aria-label="t('sheet.editItem')" :title="t('sheet.editItem')" @click="toggle(index)">⚙</button>
+            <button v-if="editable" type="button" class="gear" :aria-expanded="openIndex === index" :aria-label="t('sheet.editItem')" :title="t('sheet.editItem')" @click="toggle(index)"><Icon name="gear" /></button>
             <span v-else />
           </div>
           <div v-if="openIndex === index" class="compact-editor"><slot name="editor" :item="item" :index="index" /></div>

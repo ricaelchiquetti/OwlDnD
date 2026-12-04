@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from "vue";
 import { t } from "../i18n.js";
+import Icon from "./Icon.vue";
 import { items, user, connected } from "../store.js";
 import { canAddToScene } from "../tokenPlan.js";
 import { addItemToScene } from "../addToScene.js";
@@ -28,7 +29,7 @@ const visibleItems = computed(() => items.value.filter((i) => isVisible(i, user.
         </span>
         <span class="muted">{{ t(`kind.${item.kind}`) }}</span>
       </button>
-      <button v-if="canAddToScene(item, user)" type="button" class="add-token" :disabled="!connected" :title="t('scene.add')" :aria-label="t('scene.add')" @click="addItemToScene(item)">＋</button>
+      <button v-if="canAddToScene(item, user)" type="button" class="add-token" :disabled="!connected" :title="t('scene.add')" :aria-label="t('scene.add')" @click="addItemToScene(item)"><Icon name="plus" /></button>
     </li>
   </ul>
 </template>

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from "vue";
 import { t } from "../i18n.js";
+import Icon from "./Icon.vue";
 import { user } from "../store.js";
 import { entries, turn, sceneReady, setInitiative, removeInitiative, clearInitiative, advanceTurn, retreatTurn } from "../initiativeStore.js";
 
@@ -34,7 +35,7 @@ const changeValue = (entry, event) => {
 
     <div v-if="isGm" class="initiative-controls">
       <button type="button" class="turn-back" :disabled="!entries.length" :aria-label="t('initiative.previous')" :title="t('initiative.previous')" @click="retreatTurn">←</button>
-      <button type="button" class="turn-clear" :disabled="!entries.length" :aria-label="t('initiative.clear')" :title="t('initiative.clear')" @click="clearInitiative">🗑</button>
+      <button type="button" class="turn-clear" :disabled="!entries.length" :aria-label="t('initiative.clear')" :title="t('initiative.clear')" @click="clearInitiative"><Icon name="trash" /></button>
       <button type="button" class="turn-next" :disabled="!entries.length" :aria-label="t('initiative.next')" :title="t('initiative.next')" @click="advanceTurn">→</button>
     </div>
   </div>

@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { t } from "../i18n.js";
+import Icon from "./Icon.vue";
 
 defineProps({ items: Array, editable: Boolean, cardRemove: Boolean, removable: { type: Function, default: () => true } });
 const emit = defineEmits(["add", "remove"]);
@@ -17,7 +18,7 @@ const unlocked = ref(false);
     <div v-if="editable" class="list-actions">
       <button type="button" :aria-label="t('sheet.add')" @click="emit('add')">+</button>
       <button type="button" :aria-pressed="unlocked" :aria-label="unlocked ? t('sheet.lock') : t('sheet.unlock')" @click="unlocked = !unlocked">
-        {{ unlocked ? "🔓" : "🔒" }}
+        <Icon :name="unlocked ? 'unlock' : 'lock'" />
       </button>
     </div>
   </div>

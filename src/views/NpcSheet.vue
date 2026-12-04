@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { t } from "../i18n.js";
+import Icon from "./Icon.vue";
 import { Ability, signed } from "../sheet.js";
 import { NPC_SKILLS, npcModifier, npcSections, skillEntries, hpFormulaRoll, saveEntries } from "../npc.js";
 import { rollModeFromKeys } from "../chat.js";
@@ -34,7 +35,7 @@ const readRows = computed(() => textFields.map((key) => [key, props.npc[key]]).f
   <div class="npc paper-dark">
     <header class="npc-head">
       <h2>{{ name }}</h2>
-      <button v-if="editable" type="button" class="gear" :aria-pressed="editing" :aria-label="editing ? t('sheet.lockItem') : t('sheet.editItem')" :title="editing ? t('sheet.lockItem') : t('sheet.editItem')" @click="editing = !editing">⚙</button>
+      <button v-if="editable" type="button" class="gear" :aria-pressed="editing" :aria-label="editing ? t('sheet.lockItem') : t('sheet.editItem')" :title="editing ? t('sheet.lockItem') : t('sheet.editItem')" @click="editing = !editing"><Icon name="gear" /></button>
     </header>
 
     <form v-if="editing" class="npc-form" @submit.prevent>
@@ -76,7 +77,7 @@ const readRows = computed(() => textFields.map((key) => [key, props.npc[key]]).f
     <section v-else class="npc-block">
       <p class="subtitle">{{ npc.type }}</p>
       <hr />
-      <button type="button" class="init" :title="t('initiative.rollTitle')" @click="emit('rollInitiative', rollModeFromKeys($event))">⚄<small>INIT</small></button>
+      <button type="button" class="init" :title="t('initiative.rollTitle')" @click="emit('rollInitiative', rollModeFromKeys($event))"><Icon name="dice" /><small>INIT</small></button>
       <p><b>{{ t("sheet.ac") }}</b> {{ npc.combat.ac }}<template v-if="npc.combat.acType"> ({{ npc.combat.acType }})</template></p>
       <p><b>{{ t("npc.hitPoints") }}</b> {{ npc.combat.hpMax }}<button v-if="npc.combat.hpFormula" type="button" class="roll-link" :title="t('rolls.rollTitle')" @click="rollHp">({{ npc.combat.hpFormula }})</button></p>
       <p><b>{{ t("sheet.speed") }}</b> {{ npc.combat.speed }}</p>

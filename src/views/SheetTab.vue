@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { t } from "../i18n.js";
+import Icon from "./Icon.vue";
 import { assetUrl } from "../assetUrl.js";
 import {
   Ability, ASK_ABILITY, AcMode, EquipmentKind, ArmorType, EffectMode, EffectTarget, ALL_SAVES, DEATH_SAVE, deathSaveBonus, abilityScore, abilityScoreModified, newItemEffect, armorClass, characterLevel, hitDiceTotal, hitDiceTypes, ToolProficiency, SKILLS, ProficiencyType, Encumbrance, abilityModifier, proficiencyBonus, savingThrow, skillBonus, passivePerception, initiative,
@@ -91,7 +92,7 @@ const visibleFeatures = computed(() => featureIndexes(props.sheet.features, quer
         <div v-for="a in abilities" :key="a" class="ability" :class="{ modified: abilityScoreModified(sheet, a) }">
           <button type="button" class="ability-name" :title="t('rolls.rollTitle')" @click="rollCheck(`${t(`ability.${a}`)} (${t('rolls.check')})`, modifierFor(sheet, a), $event)">{{ t(`ability.${a}`) }}</button>
           <button type="button" class="ability-roll" :title="t('rolls.rollTitle')" @click="rollCheck(`${t(`ability.${a}`)} (${t('rolls.check')})`, modifierFor(sheet, a), $event)">{{ signed(modifierFor(sheet, a)) }}</button>
-          <i v-if="abilityScoreModified(sheet, a)" class="ability-mark" :title="`${t('effects.base')} ${sheet.abilities[a]}`">★</i>
+          <i v-if="abilityScoreModified(sheet, a)" class="ability-mark" :title="`${t('effects.base')} ${sheet.abilities[a]}`"><Icon name="star" /></i>
           <input type="number" min="1" max="30" :aria-label="t(`ability.${a}`)" :value="editingAbility === a ? sheet.abilities[a] : abilityScore(sheet, a)"
             @focus="editingAbility = a" @blur="editingAbility = null" @change="set(`abilities.${a}`, toNumber($event))" />
         </div>
@@ -120,7 +121,7 @@ const visibleFeatures = computed(() => featureIndexes(props.sheet.features, quer
           <div v-for="s in skills" :key="s" class="check-row">
             <input type="checkbox" :aria-label="t('sheet.proficient')" :checked="sheet.skillProf[s] || sheet.expertise[s]" :disabled="sheet.expertise[s]" @change="set(`skillProf.${s}`, $event.target.checked)" />
             <button type="button" class="roll-row" :title="t('rolls.rollTitle')" @click="rollCheck(t(`skill.${s}`), skillBonus(sheet, s), $event)"><strong>{{ signed(skillBonus(sheet, s)) }}</strong> {{ t(`skill.${s}`) }} <small>({{ t(`ability.${SKILLS[s]}`).slice(0, 3) }})</small></button>
-            <span v-if="sheet.expertise[s]" class="expertise-mark" :title="t('settings.expertise')">★</span>
+            <span v-if="sheet.expertise[s]" class="expertise-mark" :title="t('settings.expertise')"><Icon name="star" /></span>
           </div>
         </SheetPanel>
       </div>
@@ -246,7 +247,7 @@ const visibleFeatures = computed(() => featureIndexes(props.sheet.features, quer
         <SheetPanel :title="t('sheet.equipment')">
           <div class="equipment" style="--cols: auto 40px 1fr 54px 22px">
             <div class="equip-head">
-              <span /><span :title="t('sheet.qty')">✖</span><span>{{ t("sheet.equipmentName") }}</span>
+              <span /><span :title="t('sheet.qty')"><Icon name="x" /></span><span>{{ t("sheet.equipmentName") }}</span>
               <img :src="assetUrl('img/weight_lbs.png')" :alt="t('sheet.weight')" :title="t('sheet.weight')" /><span />
             </div>
             <EditableList :items="sheet.equipment" :editable="editable" @add="append('equipment', newEquipment())" @remove="removeEquipment">
@@ -257,7 +258,7 @@ const visibleFeatures = computed(() => featureIndexes(props.sheet.features, quer
                     <input type="number" min="0" :aria-label="t('sheet.qty')" :value="item.qty" @change="set(`equipment.${index}.qty`, toNumber($event))" />
                     <input :placeholder="t('sheet.itemName')" :value="item.name" @change="set(`equipment.${index}.name`, $event.target.value)" />
                     <input type="number" min="0" step="any" :aria-label="t('sheet.weight')" :value="item.weight" @change="set(`equipment.${index}.weight`, toNumber($event))" />
-                    <button v-if="editable" type="button" class="gear" :aria-expanded="openEquipment === index" :aria-label="t('sheet.editItem')" :title="t('sheet.editItem')" @click="toggleEquipment(index)">⚙</button>
+                    <button v-if="editable" type="button" class="gear" :aria-expanded="openEquipment === index" :aria-label="t('sheet.editItem')" :title="t('sheet.editItem')" @click="toggleEquipment(index)"><Icon name="gear" /></button>
                     <span v-else />
                   </div>
                   <div v-if="openEquipment === index" class="equip-editor">
@@ -354,7 +355,7 @@ const visibleFeatures = computed(() => featureIndexes(props.sheet.features, quer
               <details class="feature-card" open>
                 <summary>
                   <h4 class="feature-name">{{ item.feature.name || "…" }}</h4>
-                  <button v-if="editable" type="button" class="feature-chat" :title="t('feature.print')" :aria-label="t('feature.print')" @click.stop.prevent="printFeature(item)">💬</button>
+                  <button v-if="editable" type="button" class="feature-chat" :title="t('feature.print')" :aria-label="t('feature.print')" @click.stop.prevent="printFeature(item)"><Icon name="chat" /></button>
                   <LockGear v-if="editable" :locked="item.feature.locked" @toggle="toggleLock(`features.${item.index}.locked`, item.feature.locked)" />
                 </summary>
                 <div class="feature-body">

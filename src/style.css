@@ -69,6 +69,8 @@ main { padding: 12px; }
 .list-row:not(:has(> .danger)) { grid-template-columns: var(--cols, 1fr); }
 .list-actions { display: flex; justify-content: space-between; }
 .list button { cursor: pointer; }
+.icon { width: 1.1em; height: 1.1em; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-star { fill: currentColor; stroke-width: 1; }
 .death-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
 .death-row span { flex: 1; }
 .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; background: none; padding: 0; cursor: pointer; }

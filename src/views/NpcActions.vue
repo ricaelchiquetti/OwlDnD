@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { t } from "../i18n.js";
+import Icon from "./Icon.vue";
 import { newAction, ActionKind, damageLabel, actionRolls } from "../npc.js";
 import { rollModeFromKeys } from "../chat.js";
 import { signed } from "../sheet.js";
@@ -58,7 +59,7 @@ const rollAction = (action, event) => {
     <EditableList :items="items" :editable="editable" @add="append" @remove="removeAt">
       <template #default="{ item, index }">
         <div class="npc-action">
-          <button v-if="editable" type="button" class="gear" :aria-expanded="openIndex === index" :aria-label="t('sheet.editItem')" :title="t('sheet.editItem')" @click="toggleEditor(index)">⚙</button>
+          <button v-if="editable" type="button" class="gear" :aria-expanded="openIndex === index" :aria-label="t('sheet.editItem')" :title="t('sheet.editItem')" @click="toggleEditor(index)"><Icon name="gear" /></button>
 
           <div v-if="editable && openIndex === index" class="npc-editor">
             <label class="field">{{ t("npc.name") }}<input :value="item.name" @change="set(`${index}.name`, $event.target.value)" /></label>

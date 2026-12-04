@@ -1,5 +1,6 @@
 <script setup>
 import { t } from "../i18n.js";
+import Icon from "./Icon.vue";
 
 defineProps({ locked: Boolean });
 const emit = defineEmits(["toggle"]);
@@ -14,5 +15,5 @@ function toggle(event) {
 
 <template>
   <button type="button" class="gear" :aria-pressed="!locked" :title="locked ? t('sheet.editItem') : t('sheet.lockItem')"
-    :aria-label="locked ? t('sheet.editItem') : t('sheet.lockItem')" @click.stop.prevent="toggle">⚙</button>
+    :aria-label="locked ? t('sheet.editItem') : t('sheet.lockItem')" @click.stop.prevent="toggle"><Icon name="gear" /></button>
 </template>

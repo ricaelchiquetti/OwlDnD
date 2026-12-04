@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, nextTick, onMounted } from "vue";
 import { t } from "../i18n.js";
+import Icon from "./Icon.vue";
 import FeatureCard from "./FeatureCard.vue";
 import { messages, user, sendChat, sceneReady } from "../store.js";
 import { describeCheck, RollMode } from "../chat.js";
@@ -90,7 +91,7 @@ const damageIndex = (message, i) => i + (message.check ? 1 : 0);
 
         <template v-else-if="message.kind === 'roll'">
           <p v-if="message.label" class="roll-label">{{ message.label }}</p>
-          <p class="roll-expression">🎲 {{ message.expression }}</p>
+          <p class="roll-expression"><Icon name="dice" /> {{ message.expression }}</p>
           <p class="roll-detail">{{ message.detail }}</p>
           <p class="roll-total">{{ message.total }}</p>
         </template>

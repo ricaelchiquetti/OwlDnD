@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { t } from "../i18n.js";
+import Icon from "./Icon.vue";
 import { newSpell, SpellOutput, spellRolls, spellDc, spellPrint } from "../sheet.js";
 import { rollModeFromKeys } from "../chat.js";
 import EditableList from "./EditableList.vue";
@@ -59,7 +60,7 @@ function send(spell, event) {
           <button type="button" class="spell-name" :title="item.output === SpellOutput.ATTACK ? t('rolls.attackTitle') : t('feature.print')" @click="send(item, $event)">{{ item.name || "…" }}</button>
           <small class="spell-tags">{{ tags(item) }}</small>
           <button type="button" class="spell-read" :aria-expanded="readIndex === index" :aria-label="t('spells.read')" :title="t('spells.read')" @click="toggleRead(index)">{{ readIndex === index ? "▾" : "▸" }}</button>
-          <button v-if="editable" type="button" class="gear" :aria-expanded="openIndex === index" :aria-label="t('sheet.editItem')" :title="t('sheet.editItem')" @click="toggleEditor(index)">⚙</button>
+          <button v-if="editable" type="button" class="gear" :aria-expanded="openIndex === index" :aria-label="t('sheet.editItem')" :title="t('sheet.editItem')" @click="toggleEditor(index)"><Icon name="gear" /></button>
         </div>
         <FeatureCard v-if="readIndex === index && openIndex !== index" :card="spellCard(item)" />
         <SpellEditor v-if="editable && openIndex === index" :spell="item" :sheet="sheet" @set="(key, value) => set(index, key, value)" @done="openIndex = null" />
