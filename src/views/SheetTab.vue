@@ -4,7 +4,7 @@ import { t } from "../i18n.js";
 import Icon from "./Icon.vue";
 import { assetUrl } from "../assetUrl.js";
 import {
-  Ability, ASK_ABILITY, AcMode, EquipmentKind, ArmorType, EffectMode, EffectTarget, ALL_SAVES, DEATH_SAVE, deathSaveBonus, abilityScore, abilityScoreModified, newItemEffect, armorClass, characterLevel, hitDiceTotal, hitDiceTypes, ToolProficiency, SKILLS, ProficiencyType, Encumbrance, abilityModifier, proficiencyBonus, savingThrow, skillBonus, passivePerception, initiative,
+  Ability, ASK_ABILITY, AcMode, EquipmentKind, ArmorType, EffectMode, EffectTarget, ALL_SAVES, DEATH_SAVE, deathSaveBonus, abilityScore, abilityScoreModified, newItemEffect, armorClass, characterLevel, hitDiceTotal, hitDiceTypes, ToolProficiency, SKILLS, ProficiencyType, Encumbrance, proficiencyBonus, savingThrow, skillBonus, passivePerception, initiative,
   toolBonus, toolBonusText, modifierFor, hitDiceExpression, totalWeight, encumbrance, featureIndexes, signed, newEquipment, newTool, newProficiency, newResource, newFeature,
 } from "../sheet.js";
 import EditableList from "./EditableList.vue";

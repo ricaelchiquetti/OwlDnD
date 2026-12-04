@@ -8,7 +8,6 @@ const emit = defineEmits(["set", "done"]);
 const abilities = Object.values(Ability);
 const COMPONENTS = [["v", "V"], ["s", "S"], ["m", "M"]];
 const SIMPLE_FIELDS = [["castingTime", "spells.castingTime"], ["range", "spells.range"], ["target", "spells.target"]];
-const toNumber = (e) => e.target.valueAsNumber || 0;
 const isAttack = () => props.spell.output === SpellOutput.ATTACK;
 const abilityName = (a) => t(`ability.${a}`);
 const set = (key, value) => emit("set", key, value);

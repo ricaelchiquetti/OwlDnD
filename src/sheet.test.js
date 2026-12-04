@@ -1,4 +1,4 @@
-import { newSpell, describe, it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { parseDice } from "./chat.js";
 import { hitDiceExpression, damageExpression, deathSaveBonus, DEATH_SAVE, newItemEffect, ALL_SAVES, EffectTarget, abilityScoreModified, abilityScore, EffectMode, Ability, SKILLS, createSheet, abilityModifier, proficiencyBonus, savingThrow, skillBonus, passivePerception, initiative } from "./sheet.js";
 

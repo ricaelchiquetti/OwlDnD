@@ -35,7 +35,6 @@ function speedText(speed = {}) {
   return parts.join(", ");
 }
 
-const rawText = (entries = []) => entries.filter((entry) => typeof entry === "string").join(" ");
 const ATTACK = /\{@atk ([a-z,]+)\}/;
 const HIT_BONUS = /\{@hit (-?\d+)\}/;
 const REACH_AND_TARGET = /(?:reach|range) ([^,{]+),\s*([^.{]+)\.\s*\{@h\}/;
