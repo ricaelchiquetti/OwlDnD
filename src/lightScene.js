@@ -2,8 +2,8 @@ import OBR, { buildEffect, buildImage, buildLight, buildWall } from "@owlbear-ro
 import { absoluteAssetUrl } from "./assetUrl.js";
 import { createLightService } from "./lightService.js";
 import { JOURNAL_KEY } from "./journal.js";
-import { VISION_KEY, visionDescriptors, greyEffects } from "./vision.js";
-import { GREY_DISC_SKSL, GREY_BLEND_MODE } from "./greyEffect.js";
+import { VISION_KEY, visionDescriptors, greyEffects, lightSources } from "./vision.js";
+import { GREY_DISC_SKSL, GREY_BLEND_MODE, greyUniforms } from "./greyEffect.js";
 import { EXPLORED_KEY, isExplorer, rememberVisits } from "./explored.js";
 import { LIGHT_KEY, LOCAL_KEY, DOOR_HANDLE_KEY, Kind, LIGHT_PRESETS, readMarker, toggleDoor, styleFor, pressedDoorIds } from "./light.js";
 
@@ -32,11 +32,9 @@ function buildHandle({ id, doorId, open, scale, position }) {
 // The remembered-explored lights belong to no item.
 const withAttachment = (builder, { attachedTo }) => (attachedTo ? builder.attachedTo(attachedTo) : builder);
 
-const sizeUniform = ({ width, height }) => [{ name: "size", value: { x: width, y: height } }];
-
 function buildGrey(descriptor) {
   return buildEffect().effectType("STANDALONE").width(descriptor.width).height(descriptor.height).position(descriptor.position).attachedTo(descriptor.attachedTo)
-    .sksl(GREY_DISC_SKSL).uniforms(sizeUniform(descriptor)).blendMode(GREY_BLEND_MODE).layer("DRAWING").disableHit(true).id(descriptor.id).metadata({ [LOCAL_KEY]: true }).build();
+    .sksl(GREY_DISC_SKSL).uniforms(greyUniforms(descriptor)).blendMode(GREY_BLEND_MODE).layer("DRAWING").disableHit(true).id(descriptor.id).metadata({ [LOCAL_KEY]: true }).build();
 }
 
 function buildNative(descriptor) {
@@ -53,7 +51,7 @@ function applyDescriptor(draft, descriptor) {
   const { id: _id, type, ...fields } = descriptor;
   if (type === "EFFECT") {
     Object.assign(draft, fields);
-    draft.uniforms = sizeUniform(fields);
+    draft.uniforms = greyUniforms(fields);
     return;
   }
   if (type !== "HANDLE") return Object.assign(draft, fields);
@@ -77,7 +75,7 @@ const readExplored = async () => (await OBR.scene.getMetadata())[EXPLORED_KEY] ?
 async function readVision(shared, grid) {
   const [metadata, userId, gm] = await Promise.all([OBR.room.getMetadata(), OBR.player.getId(), isGm()]);
   const input = { tokens: shared, journal: metadata[JOURNAL_KEY]?.items ?? [], visionMap: metadata[VISION_KEY], userId, isGm: gm, grid };
-  return [...visionDescriptors(input), ...greyEffects(input)];
+  return [...visionDescriptors(input), ...greyEffects({ ...input, lights: lightSources(shared) })];
 }
 
 const lightService = createLightService({

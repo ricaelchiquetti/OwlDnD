@@ -120,7 +120,7 @@ export const pressedDoorIds = (localItems, selectedIds) =>
 const LIGHT_FIELDS = ["id", "type", "lightType", "position", "attachedTo", "sourceRadius", "attenuationRadius", "falloff"];
 const WALL_FIELDS = ["id", "type", "points", "blocking", "doubleSided"];
 const HANDLE_FIELDS = ["id", "type", "doorId", "open", "scale", "position"];
-const EFFECT_FIELDS = ["id", "type", "position", "attachedTo", "width", "height"];
+const EFFECT_FIELDS = ["id", "type", "position", "attachedTo", "width", "height", "holes"];
 const FIELDS = { LIGHT: LIGHT_FIELDS, WALL: WALL_FIELDS, HANDLE: HANDLE_FIELDS, EFFECT: EFFECT_FIELDS };
 
 // A handle is a local IMAGE that carries what it stands for in its metadata; bring it to the descriptor shape to compare.

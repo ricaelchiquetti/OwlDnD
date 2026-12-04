@@ -1,6 +1,7 @@
 // A character's own sight: a primary light only its owner sees (see spec-luz-dinamica.md, adendo "visão do personagem").
 import { SHEET_TOKEN_KEY, Kind as JournalKind } from "./journal.js";
-import { feetToScene, localId } from "./light.js";
+import { MAX_HOLES } from "./greyEffect.js";
+import { Kind, feetToScene, localId, readMarker } from "./light.js";
 
 export const VISION_KEY = "owldnd/vision"; // room metadata: { [sheetId]: { ft, type } }
 export const VisionType = Object.freeze({ NORMAL: "normal", DARKVISION: "darkvision", BLINDSIGHT: "blindsight", TREMORSENSE: "tremorsense", TRUESIGHT: "truesight" });
@@ -11,6 +12,7 @@ const SENSE_RANGES = Object.freeze({ [VisionType.DARKVISION]: 60, [VisionType.BL
 // The range a sheet starts with when it picks this type.
 export const rangeFor = (type) => SENSE_RANGES[type] ?? NORMAL_FT;
 export const MAX_VISION_FT = 500;
+export { MAX_HOLES };
 const SOFT_SHADOW_CELLS = 0.25;
 const FALLOFF = 1;
 
@@ -46,13 +48,30 @@ export function visionDescriptors({ tokens, journal, visionMap, userId, isGm = f
   }));
 }
 
+// The marked lights of the scene (torches, lanterns, campfires), in feet.
+export const lightSources = (items) =>
+  items.map((item) => ({ item, marker: readMarker(item) })).filter(({ marker }) => marker?.kind === Kind.LIGHT)
+    .map(({ item, marker }) => ({ x: item.position.x, y: item.position.y, bright: marker.bright, dim: marker.dim }));
+
+// Where a real light reaches into the disc, relative to the disc's corner: the grey leaves these places coloured.
+function holesIn(center, discRadius, corner, lights, grid) {
+  return lights
+    .map((light) => ({ light, radius: feetToScene(light.dim, grid), gap: Math.hypot(light.x - center.x, light.y - center.y) }))
+    .filter(({ radius, gap }) => gap < discRadius + radius)
+    .sort((a, b) => a.gap - b.gap)
+    .slice(0, MAX_HOLES)
+    .map(({ light, radius }) => ({ x: light.x - corner.x, y: light.y - corner.y, radius }));
+}
+
 // Darkvision shows darkness as shades of grey: a grey disc over the whole range, only on the owner's client (not the GM's).
-export function greyEffects({ tokens, journal, visionMap, userId, isGm = false, grid }) {
+// `lights` (see lightSources) cut coloured holes in it.
+export function greyEffects({ tokens, journal, visionMap, userId, isGm = false, grid, lights = [] }) {
   if (isGm) return [];
   return ownedVisions({ tokens, journal, visionMap, userId, isGm })
     .filter(({ vision }) => vision.type === VisionType.DARKVISION)
     .map(({ token, vision }) => {
-      const side = 2 * feetToScene(vision.ft, grid);
-      return { id: localId(token.id, "grey"), type: "EFFECT", attachedTo: token.id, width: side, height: side, position: { x: token.position.x - side / 2, y: token.position.y - side / 2 } };
+      const radius = feetToScene(vision.ft, grid);
+      const corner = { x: token.position.x - radius, y: token.position.y - radius };
+      return { id: localId(token.id, "grey"), type: "EFFECT", attachedTo: token.id, width: 2 * radius, height: 2 * radius, position: corner, holes: holesIn(token.position, radius, corner, lights, grid) };
     });
 }

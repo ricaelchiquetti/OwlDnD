@@ -92,3 +92,10 @@ O SDK 3.1.0 não tem configuração de persistência: `OBR.scene.fog` só tem `c
 - **CA-O1** Nas configurações do item, o **mestre** vê, além de "Visível para", o seletor **Dono** (só fichas de personagem), com ele mesmo e os jogadores da sala.
 - **CA-O2** `setOwner(item, ownerId)` troca o `owner` e tira o novo dono de `players` (quem é dono já vê). Visibilidade e demais campos não mudam.
 - **CA-O3** Só o mestre troca o dono; NPCs não têm o seletor. Mudar o dono não apaga a ficha nem o vínculo dos tokens.
+
+## Adendo: cor onde há luz dentro do disco cinza
+**Pedido do mestre:** a parte iluminada por luz colorida (tocha etc.) fica colorida; o cinza só onde é escuro.
+- **CA-C1** `lightSources(items)` lista as luzes marcadas da cena como `{ x, y, bright, dim }` (ft).
+- **CA-C2** `greyEffects` recebe as luzes e acrescenta ao disco até **8 buracos** `{ x, y, radius }` (relativos ao canto do disco, em px de cena; `radius` = alcance `dim`), só das luzes que tocam o disco, as mais próximas primeiro. Dentro de metade do raio o buraco é pleno (cor); até o raio, some em degradê (`HOLE_INNER_SHARE` = 0,5, que é a proporção de todos os presets).
+- **CA-C3** O shader recebe os buracos como uniformes `hole0..hole7` (x, y, raio; raio 0 = sem buraco) e reduz o cinza onde há buraco. A lista de buracos faz parte da comparação do `diffLocalItems`, então o disco se atualiza quando uma luz se move.
+- Limites aceitos: o buraco ignora paredes (luz atrás de parede continua pintando o buraco, mas ali o fog já esconde); mais de 8 luzes no alcance: valem as 8 mais próximas; a luz de visão dos jogadores não faz buraco.

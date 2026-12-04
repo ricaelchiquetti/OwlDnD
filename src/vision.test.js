@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { VISION_KEY, DEFAULT_VISION, NORMAL_FT, rangeFor, sanitizeVision, withVision, visionDescriptors, greyEffects } from "./vision.js";
+import { VISION_KEY, DEFAULT_VISION, NORMAL_FT, rangeFor, sanitizeVision, withVision, visionDescriptors, greyEffects, lightSources, MAX_HOLES } from "./vision.js";
 import { SHEET_TOKEN_KEY, Kind as JournalKind } from "./journal.js";
 import { localId } from "./light.js";
 import { createSheet, normalizeSheet } from "./sheet.js";
@@ -68,6 +68,26 @@ describe("greyEffects (CA-V7)", () => {
     const [effect] = run([token("t1", "elf"), token("t2", "pc")], { elf: { ft: 60, type: "darkvision" }, pc: { ft: 5, type: "normal" } });
     expect(effect).toMatchObject({ type: "EFFECT", attachedTo: "t1", width: 2400, height: 2400, position: { x: 500 - 1200, y: 300 - 1200 }, id: localId("t1", "grey") });
   });
+  it("leaves a coloured hole where a torch lights the disc, relative to the disc's corner (CA-C2)", () => {
+    const torch = { x: 600, y: 300, bright: 20, dim: 40 };
+    const [effect] = run([token("t1", "elf")], { elf: { ft: 60, type: "darkvision" } }, { lights: [torch] });
+    expect(effect.holes).toEqual([{ x: 600 - (500 - 1200), y: 300 - (300 - 1200), radius: 800 }]);
+  });
+  it("ignores lights that do not touch the disc and keeps only the 8 nearest", () => {
+    const far = { x: 100000, y: 0, bright: 20, dim: 40 };
+    const many = Array.from({ length: 12 }, (_, i) => ({ x: 500 + (i + 1) * 10, y: 300, bright: 20, dim: 40 }));
+    const [effect] = run([token("t1", "elf")], { elf: { ft: 60, type: "darkvision" } }, { lights: [far, ...many] });
+    expect(effect.holes).toHaveLength(MAX_HOLES);
+    expect(effect.holes[0].x).toBe(510 - (500 - 1200));
+  });
   it("makes none for other senses", () => expect(run([token("t1", "elf")], { elf: { ft: 60, type: "truesight" } })).toEqual([]));
   it("makes none for the GM", () => expect(run([token("t1", "elf")], { elf: { ft: 60, type: "darkvision" } }, { isGm: true })).toEqual([]));
+});
+
+describe("lightSources (CA-C1)", () => {
+  const light = (id, marker, position = { x: 1, y: 2 }) => ({ id, type: "IMAGE", position, metadata: { "owldnd/light": marker } });
+  it("lists lights and skips walls and unmarked items", () => {
+    const items = [light("a", { kind: "light", bright: 20, dim: 40 }), light("w", { kind: "wall" }), { id: "n", type: "IMAGE", position: { x: 0, y: 0 }, metadata: {} }];
+    expect(lightSources(items)).toEqual([{ x: 1, y: 2, bright: 20, dim: 40 }]);
+  });
 });
