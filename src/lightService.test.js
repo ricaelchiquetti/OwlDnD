@@ -20,6 +20,7 @@ function setup({ shared = [], canEdit = false } = {}) {
     },
     readLocal: async () => env.local,
     readExplored: async () => env.explored ?? null,
+    readVision: async () => env.vision ?? [],
     getGrid: async () => GRID,
     canEdit: async () => canEdit,
     local: {
@@ -56,6 +57,31 @@ describe("explored (CA-X4)", () => {
   });
   it("makes nothing when the scene has no memory", async () => {
     const { env, service } = setup();
+    await service.sync();
+    expect(env.local).toEqual([]);
+  });
+});
+
+describe("vision (CA-V4, CA-V5)", () => {
+  const eye = { id: "eye-1", type: "LIGHT", lightType: "PRIMARY", position: { x: 0, y: 0 }, attachedTo: "t", sourceRadius: 1, attenuationRadius: 150, falloff: 1 };
+  it("also handles a grey effect: created, moved, removed", async () => {
+    const { env, service } = setup();
+    const grey = { id: "grey-1", type: "EFFECT", position: { x: 0, y: 0 }, attachedTo: "t", width: 100, height: 100 };
+    env.vision = [grey];
+    await service.sync();
+    env.vision = [{ ...grey, position: { x: 50, y: 0 } }];
+    await service.sync();
+    expect(env.calls.map(([call]) => call)).toEqual(["add", "update"]);
+    env.vision = [];
+    await service.sync();
+    expect(env.local).toEqual([]);
+  });
+  it("creates the own-vision lights it is given and removes them when they go", async () => {
+    const { env, service } = setup();
+    env.vision = [eye];
+    await service.sync();
+    expect(env.local.map((i) => i.id)).toEqual(["eye-1"]);
+    env.vision = [];
     await service.sync();
     expect(env.local).toEqual([]);
   });

@@ -1,3 +1,4 @@
+import { DEFAULT_VISION } from "./vision.js";
 import { toPlain } from "./plain.js";
 import { parseDice } from "./chat.js";
 
@@ -57,6 +58,7 @@ export const createSheet = () => ({
   extraClasses: [],
   info: { class: "", background: "", race: "", alignment: "", xp: 0 },
   inspiration: false,
+  vision: { ...DEFAULT_VISION },
   combat: { ac: 10, speed: 30, hpMax: 0, hpCurrent: 0, hpTemp: 0, acMode: AcMode.MANUAL, acCustom: { base: AC_BASE, first: NO_ABILITY, second: NO_ABILITY } },
   hitDice: { current: 1, die: "d8" },
   deathSaves: { successes: 0, failures: 0 },

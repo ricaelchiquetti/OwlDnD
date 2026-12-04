@@ -68,3 +68,27 @@ O SDK 3.1.0 não tem configuração de persistência: `OBR.scene.fog` só tem `c
 - **CA-X4** Todo cliente cria uma luz local `AUXILIARY` por ponto (id estável pela posição), pelo mesmo `diffLocalItems`; paredes bloqueiam essas luzes. Desligado ou sem pontos: nenhuma luz.
 - **CA-X5** Ações do mestre na ferramenta Light: **Explored on/off** (padrão desligado) e **Reset explored** (apaga os pontos para todos).
 - Limites aceitos: não é preto e branco real; tokens em área lembrada continuam visíveis ao vivo; só grava com o cliente do mestre aberto. Fora de escopo: dessaturar com EFFECT, esconder tokens, memória por jogador.
+
+## Adendo: visão do personagem (fatia 2)
+**Pedido do mestre:** a visão é uma luz **só do dono**; a tocha/lanterna continua visível a todos. Padrão: humano no escuro, 5 ft (convenção nossa; as regras 5e não têm alcance para humano no escuro). Configurável na ficha.
+- **CA-V1** A ficha ganha `vision: { ft, type }`, padrão `{ 5, "normal" }`. Tipos: `normal`, `darkvision`, `blindsight`, `tremorsense`, `truesight` (o tipo é só um rótulo; o Owlbear não diferencia a aparência). `ft` é inteiro entre 0 e 500; valor inválido volta ao padrão.
+- **CA-V2** Settings da ficha: bloco **Visão** com alcance em ft e tipo (en e pt-BR).
+- **CA-V3** Ao salvar a ficha, o mapa `scene... room metadata["owldnd/vision"] = { [idDaFicha]: { ft, type } }` é atualizado (só grava se mudou).
+- **CA-V4** Cada cliente **não-GM** cria uma luz local `PRIMARY`, presa ao token, para cada token da camada CHARACTER vinculado a uma ficha **personagem de que é dono** (campo `owner` do diário); raio = visão do mapa, ou o padrão se a ficha não estiver no mapa. `ft` 0: sem luz. Outros jogadores e o GM não recebem essa luz.
+- **CA-V5** A luz de visão entra no mesmo `diffLocalItems` das demais (id estável por token). Com tocha, as luzes `PRIMARY` se somam: vale a maior. NPCs não ganham visão.
+- Fora de escopo: aparência por tipo, visão de token sem ficha, limpar do mapa a visão de fichas apagadas.
+**Correção (CA-V4):** o cliente do **GM** cria a luz de visão de **todos** os tokens de personagem vinculados (não só dos seus); NPCs continuam sem. A frase "o GM não recebe essa luz" deixa de valer.
+
+## Adendo: Visão no Escuro em preto e branco e alcance por tipo
+**Regra 5e (texto do mestre):** Darkvision enxerga luz fraca como clara e escuridão como luz fraca, sem cor: só tons de cinza.
+**Teste na sala:** um `EFFECT` local com shader cinza e `blendMode` SATURATION/COLOR dessatura o mapa embaixo. Itens locais só aparecem onde há luz, então o efeito some sozinho onde o personagem não enxerga.
+- **CA-V6** Tipo **Normal**: sem campo de alcance; 5 ft fixos (convenção nossa). Outros tipos: campo de alcance, com padrão ao trocar de tipo: Visão no Escuro 60, Percepção às Cegas 10, Sentido Sísmico 10, Visão Verdadeira 120 (ft). `sanitizeVision` fixa Normal em 5 ft.
+- **CA-V7** Para fichas de tipo **Darkvision**, o cliente do **dono** (não o GM) cria também um `EFFECT` local circular (diâmetro = 2 × alcance), preso ao token, que dessatura o que há embaixo (`SATURATION`, borda suavizada). Outros tipos não têm efeito.
+- **CA-V8** O efeito entra no mesmo `diffLocalItems` (campos id, type, position, attachedTo, width, height).
+- Limite aceito: o disco cinza cobre também áreas já iluminadas por tochas dentro do alcance (o shader não sabe quanto de luz há). Fora de escopo: cinza só onde é escuro; cinza para o GM; efeito no token.
+
+## Adendo: dono da ficha
+**Problema:** não havia como passar uma ficha a um jogador (o `owner` é quem criou), então a visão própria não podia ser testada.
+- **CA-O1** Nas configurações do item, o **mestre** vê, além de "Visível para", o seletor **Dono** (só fichas de personagem), com ele mesmo e os jogadores da sala.
+- **CA-O2** `setOwner(item, ownerId)` troca o `owner` e tira o novo dono de `players` (quem é dono já vê). Visibilidade e demais campos não mudam.
+- **CA-O3** Só o mestre troca o dono; NPCs não têm o seletor. Mudar o dono não apaga a ficha nem o vínculo dos tokens.

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from "vue";
 import { t } from "../i18n.js";
+import { VisionType, MAX_VISION_FT, rangeFor } from "../vision.js";
 import { Ability, SKILLS, HIT_DICE, AcMode, CasterType, newClass, characterLevel } from "../sheet.js";
 
 const props = defineProps({ sheet: Object });
@@ -13,6 +14,8 @@ const totalLevel = computed(() => characterLevel(props.sheet));
 
 const toNumber = (e) => e.target.valueAsNumber || 0;
 const set = (path, value) => emit("update", path, value);
+// Changing the sense also sets the range that sense usually has, in one update.
+const setVisionType = (type) => set("vision", { ft: rangeFor(type), type });
 const addClass = () => set("extraClasses", [...props.sheet.extraClasses, newClass()]);
 const removeClass = (index) => set("extraClasses", props.sheet.extraClasses.filter((_, i) => i !== index));
 </script>
@@ -36,6 +39,19 @@ const removeClass = (index) => set("extraClasses", props.sheet.extraClasses.filt
         <button type="button" class="danger" :aria-label="t('settings.removeClass')" @click="removeClass(index)">×</button>
       </div>
       <button type="button" class="btn" @click="addClass">{{ t("settings.addClass") }}</button>
+    </section>
+
+    <section class="settings-card">
+      <header><h3>{{ t("settings.vision") }}</h3></header>
+      <div class="class-row">
+        <label v-if="sheet.vision.type !== VisionType.NORMAL">{{ t("vision.range") }}<input type="number" min="0" :max="MAX_VISION_FT" :value="sheet.vision.ft" @change="set('vision.ft', toNumber($event))" /></label>
+        <label>{{ t("vision.type") }}
+          <select :value="sheet.vision.type" @change="setVisionType($event.target.value)">
+            <option v-for="type in Object.values(VisionType)" :key="type" :value="type">{{ t(`vision.${type}`) }}</option>
+          </select>
+        </label>
+      </div>
+      <small>{{ t("vision.hint") }}</small>
     </section>
 
     <section class="settings-card">

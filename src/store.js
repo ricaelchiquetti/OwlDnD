@@ -7,6 +7,7 @@ import { t } from "./i18n.js";
 import { createSheetsDb } from "./sheetsDb.js";
 import { createSheetsService } from "./sheetsService.js";
 import { revKey } from "./sheetRevs.js";
+import { VISION_KEY, withVision } from "./vision.js";
 
 // The chat used to be kept here, in the browser; it now lives in the scene metadata and this old copy is thrown away.
 const OLD_CHAT_STORAGE_KEY = "owldnd.chat";
@@ -51,7 +52,16 @@ export async function saveItems(next) {
 export async function saveSheet(id, sheet) {
   const plain = toPlain(sheet);
   sheets.value = { ...sheets.value, [id]: plain };
-  if (connected.value) await sheetsService.save(id, plain);
+  if (!connected.value) return;
+  await sheetsService.save(id, plain);
+  await syncVision(id, plain);
+}
+
+// The background page of each player reads sight from here, not from the sheets (which may sit in the database).
+async function syncVision(id, sheet) {
+  if (sheet.npc) return;
+  const next = withVision((await OBR.room.getMetadata())[VISION_KEY], id, sheet);
+  if (next) await OBR.room.setMetadata({ [VISION_KEY]: next });
 }
 
 export const retryDb = sheetsService.retry;

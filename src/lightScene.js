@@ -1,6 +1,9 @@
-import OBR, { buildImage, buildLight, buildWall } from "@owlbear-rodeo/sdk";
+import OBR, { buildEffect, buildImage, buildLight, buildWall } from "@owlbear-rodeo/sdk";
 import { absoluteAssetUrl } from "./assetUrl.js";
 import { createLightService } from "./lightService.js";
+import { JOURNAL_KEY } from "./journal.js";
+import { VISION_KEY, visionDescriptors, greyEffects } from "./vision.js";
+import { GREY_DISC_SKSL, GREY_BLEND_MODE } from "./greyEffect.js";
 import { EXPLORED_KEY, isExplorer, rememberVisits } from "./explored.js";
 import { LIGHT_KEY, LOCAL_KEY, DOOR_HANDLE_KEY, Kind, LIGHT_PRESETS, readMarker, toggleDoor, styleFor, pressedDoorIds } from "./light.js";
 
@@ -29,7 +32,15 @@ function buildHandle({ id, doorId, open, scale, position }) {
 // The remembered-explored lights belong to no item.
 const withAttachment = (builder, { attachedTo }) => (attachedTo ? builder.attachedTo(attachedTo) : builder);
 
+const sizeUniform = ({ width, height }) => [{ name: "size", value: { x: width, y: height } }];
+
+function buildGrey(descriptor) {
+  return buildEffect().effectType("STANDALONE").width(descriptor.width).height(descriptor.height).position(descriptor.position).attachedTo(descriptor.attachedTo)
+    .sksl(GREY_DISC_SKSL).uniforms(sizeUniform(descriptor)).blendMode(GREY_BLEND_MODE).layer("DRAWING").disableHit(true).id(descriptor.id).metadata({ [LOCAL_KEY]: true }).build();
+}
+
 function buildNative(descriptor) {
+  if (descriptor.type === "EFFECT") return buildGrey(descriptor);
   if (descriptor.type === "HANDLE") return buildHandle(descriptor);
   const base = descriptor.type === "LIGHT"
     ? withAttachment(buildLight().position(descriptor.position), descriptor).lightType(descriptor.lightType).sourceRadius(descriptor.sourceRadius).attenuationRadius(descriptor.attenuationRadius).falloff(descriptor.falloff)
@@ -40,6 +51,11 @@ function buildNative(descriptor) {
 // Only the fields that can change: the id and the type stay as they were created.
 function applyDescriptor(draft, descriptor) {
   const { id: _id, type, ...fields } = descriptor;
+  if (type === "EFFECT") {
+    Object.assign(draft, fields);
+    draft.uniforms = sizeUniform(fields);
+    return;
+  }
   if (type !== "HANDLE") return Object.assign(draft, fields);
   draft.position = fields.position;
   draft.image.url = handleUrl(fields.open);
@@ -57,10 +73,18 @@ const localApi = {
 
 const readExplored = async () => (await OBR.scene.getMetadata())[EXPLORED_KEY] ?? null;
 
+// Each player's own sight, as local lights only their client creates; the GM's client creates everyone's.
+async function readVision(shared, grid) {
+  const [metadata, userId, gm] = await Promise.all([OBR.room.getMetadata(), OBR.player.getId(), isGm()]);
+  const input = { tokens: shared, journal: metadata[JOURNAL_KEY]?.items ?? [], visionMap: metadata[VISION_KEY], userId, isGm: gm, grid };
+  return [...visionDescriptors(input), ...greyEffects(input)];
+}
+
 const lightService = createLightService({
   readShared: () => OBR.scene.items.getItems(),
   readLocal: () => OBR.scene.local.getItems((item) => Boolean(item.metadata?.[LOCAL_KEY])),
-  readExplored: readExplored,
+  readExplored,
+  readVision,
   getGrid: readGrid,
   canEdit: isGm,
   local: localApi,
@@ -86,6 +110,7 @@ export function watchLight() {
   OBR.scene.items.onChange(sync);
   OBR.scene.grid.onChange(sync);
   OBR.scene.onMetadataChange(sync);
+  OBR.room.onMetadataChange(sync); // the journal and the vision map
   isGm().then((gm) => gm && watchExplorers());
   OBR.scene.onReadyChange((ready) => ready && sync());
   OBR.scene.isReady().then((ready) => ready && sync());

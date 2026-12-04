@@ -1,15 +1,18 @@
 <script setup>
 import { t } from "../i18n.js";
 import { items, user, players, saveItems, deleteItem } from "../store.js";
-import { Visibility, canChangeVisibility, setVisibility } from "../journal.js";
+import { Visibility, canChangeVisibility, canChangeOwner, setOwner, setVisibility } from "../journal.js";
 
 const props = defineProps({ item: Object });
 const emit = defineEmits(["deleted"]);
 
 const editable = () => canChangeVisibility(props.item, user.value);
 const visibilityOptions = Object.values(Visibility);
+// The GM can hand a character to themselves or to any player in the room.
+const ownerOptions = () => [{ id: user.value.id, name: user.value.name }, ...players.value];
 
 const update = (next) => saveItems(items.value.map((i) => (i.id === props.item.id ? next : i)));
+const changeOwner = (id) => update(setOwner(props.item, id));
 const changeVisibility = (value) => update(setVisibility(props.item, Number(value), props.item.players));
 const togglePlayer = (id) => {
   const chosen = props.item.players;
@@ -25,6 +28,12 @@ const remove = async () => {
 <template>
   <div v-if="editable()" class="item-settings settings">
     <section class="settings-card">
+    <label v-if="canChangeOwner(item, user)" class="field">
+      <span>{{ t("journal.owner") }}</span>
+      <select :value="item.owner" @change="changeOwner($event.target.value)">
+        <option v-for="p in ownerOptions()" :key="p.id" :value="p.id">{{ p.name }}</option>
+      </select>
+    </label>
     <label class="field">
       <span>{{ t("journal.visibility") }}</span>
       <select :value="item.visibility" @change="changeVisibility($event.target.value)">

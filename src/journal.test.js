@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Kind, Visibility, isVisible, canChangeVisibility, createItem, setVisibility } from "./journal.js";
+import { Kind, Visibility, isVisible, canChangeVisibility, createItem, setVisibility, setOwner, canChangeOwner } from "./journal.js";
 
 const item = (over = {}) => ({ id: "x", kind: Kind.NPC, title: "t", owner: "owner", visibility: Visibility.GM, players: [], ...over });
 const gm = { id: "gm", role: "GM" };
@@ -44,6 +44,24 @@ describe("setVisibility (CA8)", () => {
   });
   it("keeps chosen players for PLAYERS", () => {
     expect(setVisibility(item(), Visibility.PLAYERS, ["a"]).players).toEqual(["a"]);
+  });
+});
+
+describe("setOwner (CA-O2)", () => {
+  it("changes the owner and keeps everything else", () => {
+    const r = setOwner(item({ visibility: Visibility.PLAYERS, players: ["a", "b"] }), "c");
+    expect(r).toMatchObject({ owner: "c", visibility: Visibility.PLAYERS, players: ["a", "b"], title: "t" });
+  });
+  it("drops the new owner from the viewers list", () => {
+    expect(setOwner(item({ visibility: Visibility.PLAYERS, players: ["a", "b"] }), "a").players).toEqual(["b"]);
+  });
+});
+
+describe("canChangeOwner (CA-O3)", () => {
+  it("is for the GM, on characters only", () => {
+    expect(canChangeOwner(item({ kind: Kind.CHARACTER }), gm)).toBe(true);
+    expect(canChangeOwner(item({ kind: Kind.NPC }), gm)).toBe(false);
+    expect(canChangeOwner(item({ kind: Kind.CHARACTER }), player("owner"))).toBe(false);
   });
 });
 

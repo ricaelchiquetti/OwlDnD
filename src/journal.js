@@ -23,6 +23,11 @@ export function createItem(kind, items, owner, titlePrefix) {
   };
 }
 
+export const canChangeOwner = (item, user) => isGm(user) && item.kind === Kind.CHARACTER;
+
+// The owner already sees the item, so they leave the list of players it was shared with.
+export const setOwner = (item, owner) => ({ ...item, owner, players: item.players.filter((id) => id !== owner) });
+
 export function setVisibility(item, visibility, players = []) {
   return { ...item, visibility, players: visibility === Visibility.PLAYERS ? players : [] };
 }
